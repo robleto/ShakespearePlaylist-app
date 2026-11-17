@@ -4,6 +4,7 @@ import { EB_Garamond, IBM_Plex_Sans, IBM_Plex_Mono } from 'next/font/google'
 import { StampDefs } from '@/components/passport/StampDefs'
 import { SwipeNav } from '@/components/passport/SwipeNav'
 import { AppChrome } from '@/components/passport/AppChrome'
+import GoogleAnalytics from './GoogleAnalytics';
 
 const garamond = EB_Garamond({
   subsets: ['latin'],
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${garamond.variable} ${plexSans.variable} ${plexMono.variable}`}
     >
       <body>
+        <GoogleAnalytics />
         <StampDefs />
         <aside className="handheld-notice" role="note">
           <span className="hn-title">Notice of Form · For handheld carriage</span>
