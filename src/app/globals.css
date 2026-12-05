@@ -58,16 +58,17 @@ body {
  */
 :root {
   --chrome-height: 60px;
+  --topnav-height: 44px;
 }
 
 .page-stage {
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--topnav-height));
   display: flex;
   flex-direction: column;
   padding-bottom: calc(var(--chrome-height) + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
 }
-.page-stage > .swipe-nav {
+.page-stage > .mobile-book {
   flex: 1;
   display: flex;
 }
@@ -79,12 +80,13 @@ body {
     padding: 24px 12px calc(var(--chrome-height) + 24px);
     /* Subtract the handheld notice height so the centered card doesn't
      * push the viewport into a scroll. */
-    min-height: calc(100dvh - 56px);
+    min-height: calc(100dvh - 56px - var(--topnav-height));
   }
-  .page-stage > .swipe-nav {
+  .page-stage > .mobile-book {
     flex: none;
     width: 360px;
     height: 740px;
+    padding: 0;
   }
 }
 
@@ -313,9 +315,9 @@ body {
 
 /* play title block */
 .play-title {
-  font-family: var(--font-display), serif;
+  font-family: var(--font-title), var(--font-display), serif;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.01em;
   line-height: 0.92;
 }
 .play-sub {
@@ -884,4 +886,243 @@ body {
 }
 .spaced {
   letter-spacing: 0.22em;
+}
+
+/* ── Top nav: site level, outside the book ──────────────────────── */
+.top-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--topnav-height);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 16px;
+  background: #0e0d0c;
+  border-bottom: 1px solid #000;
+  color: #ece6da;
+}
+.top-nav-mark {
+  font-family: var(--font-title), var(--font-display), Georgia, serif;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #ece6da;
+  text-decoration: none;
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Cinzel has no italic; set "Playbook" apart by weight instead */
+.top-nav-mark em {
+  font-style: normal;
+  font-weight: 400;
+  opacity: 0.75;
+}
+.top-nav-links {
+  display: flex;
+  flex-shrink: 0;
+  gap: 18px;
+}
+.top-nav-links a {
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(236, 230, 218, 0.62);
+  text-decoration: none;
+  padding: 4px 0;
+  border-bottom: 1.5px solid transparent;
+}
+.top-nav-links a:hover {
+  color: #ece6da;
+}
+.top-nav-links a[aria-current='page'] {
+  color: #ece6da;
+  border-bottom-color: var(--vermilion);
+}
+/* Phones: the Cinzel mark is wide; tighten it so the bar never
+ * overflows the viewport (an overflowing page pans under a swipe). */
+@media (max-width: 420px) {
+  .top-nav {
+    gap: 12px;
+    padding: 0 12px;
+  }
+  .top-nav-mark {
+    font-size: 14px;
+    letter-spacing: 0.02em;
+  }
+  .top-nav-links {
+    gap: 12px;
+  }
+  .top-nav-links a {
+    letter-spacing: 0.14em;
+  }
+}
+
+/* ── Showings: where to find a production ───────────────────────── */
+.showings {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+  box-sizing: border-box;
+}
+.sh-head {
+  padding-bottom: 18px;
+  border-bottom: 2px solid var(--ink);
+}
+.sh-kicker {
+  color: var(--vermilion);
+}
+.sh-title {
+  font-size: clamp(30px, 6vw, 44px);
+  margin: 6px 0 2px;
+}
+.sh-blurb {
+  margin: 0 0 18px;
+}
+.sh-tabs {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--ink);
+  width: fit-content;
+  max-width: 100%;
+}
+.sh-tab {
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 9px 14px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.sh-tab + .sh-tab {
+  border-left: 1px solid var(--ink);
+}
+.sh-tab[aria-current='page'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.sh-section {
+  display: flex;
+  justify-content: space-between;
+  margin: 28px 0 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ink);
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.sh-empty {
+  padding: 10px 0;
+}
+.sh-group {
+  padding: 14px 0 4px;
+}
+.sh-group + .sh-group {
+  border-top: 1px dotted var(--ink-faint);
+}
+.sh-group-title {
+  font-family: var(--font-title), var(--font-display), Georgia, serif;
+  font-weight: 500;
+  font-size: 22px;
+  margin: 0 0 4px;
+}
+.sh-group-title a {
+  color: inherit;
+  text-decoration: none;
+}
+.sh-group-title a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--vermilion);
+}
+.sh-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sh-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+}
+.sh-row-body {
+  min-width: 0;
+}
+.sh-row-lead {
+  font-weight: 500;
+  font-size: 14px;
+}
+.sh-row-sub {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.sh-row-note {
+  font-family: var(--font-display), Georgia, serif;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+.sh-row-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+  text-align: right;
+}
+.sh-row-run,
+.sh-row-link {
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+.sh-row-link {
+  color: var(--vermilion);
+  text-decoration: none;
+}
+.sh-groups.is-muted {
+  opacity: 0.62;
+}
+@media (max-width: 520px) {
+  .sh-row {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .sh-row-side {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+}
+
+.find-showing {
+  display: inline-block;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  color: var(--vermilion);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 1px;
+}
+.sh-notice {
+  margin: 18px 0 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--vermilion);
+  font-size: 14px;
+}
+.sh-group.is-focus .sh-group-title {
+  color: var(--vermilion);
+}
+.sh-group {
+  scroll-margin-top: calc(var(--topnav-height) + 12px);
 }

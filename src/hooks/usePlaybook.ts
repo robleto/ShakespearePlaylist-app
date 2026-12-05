@@ -2,10 +2,13 @@
 
 import { useCallback, useSyncExternalStore } from 'react'
 import type { Stamp, StampDraft } from '@/types/stamp'
+import seedFile from '../../data/my-viewings.json'
 import {
   type PlaybookState,
+  type SeedFile,
   STORAGE_KEY,
   addStamp as addStampPure,
+  applySeed,
   deleteStamp as deleteStampPure,
   emptyState,
   readState,
@@ -36,6 +39,11 @@ function load() {
     snapshot = readState(localStorage.getItem(STORAGE_KEY))
   } catch {
     snapshot = emptyState()
+  }
+  const seeded = applySeed(snapshot, seedFile as SeedFile)
+  if (seeded !== snapshot) {
+    snapshot = seeded
+    persist()
   }
   hydrated = true
   emit()

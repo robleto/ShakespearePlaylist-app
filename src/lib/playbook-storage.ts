@@ -1,4 +1,4 @@
-import type { Stamp } from '@/types/stamp'
+import type { Stamp, StampDraft } from '@/types/stamp'
 
 /**
  * Persistence shape for the playbook. Bumped via `v` when the schema
@@ -11,6 +11,8 @@ import type { Stamp } from '@/types/stamp'
 export type PlaybookState = {
   v: 1
   stamps: Stamp[]
+  /** Version of data/my-viewings.json last merged in; see applySeed. */
+  seed?: string
 }
 
 export const STORAGE_KEY = 'playbook:v1'
@@ -72,4 +74,27 @@ export function stampsForPlay(state: PlaybookState, playId: string): Stamp[] {
 
 export function stampedPlayIds(state: PlaybookState): Set<string> {
   return new Set(state.stamps.map((s) => s.playId))
+}
+
+// Seed viewings — a stand-in for accounts. Each seed version merges in
+// once: entries whose id is already present are skipped, so edits the
+// holder makes in the app survive, and a deleted seed stamp stays
+// deleted until the file's version is bumped.
+
+export type SeedViewing = Omit<StampDraft, 'source'> & { id: string }
+export type SeedFile = { version: string; viewings: SeedViewing[] }
+
+/** "2019-08" → "2019-08-01T00:00:00.000Z", so seeds sort by when seen. */
+function createdAtFor(date: string): string {
+  const [y, m = '01', d = '01'] = date.split('-')
+  return `${y}-${m}-${d}T00:00:00.000Z`
+}
+
+export function applySeed(state: PlaybookState, seed: SeedFile): PlaybookState {
+  if (state.seed === seed.version) return state
+  const have = new Set(state.stamps.map((s) => s.id))
+  const added: Stamp[] = seed.viewings
+    .filter((v) => !have.has(v.id))
+    .map((v) => ({ ...v, createdAt: createdAtFor(v.date), source: 'manual' }))
+  return { ...state, stamps: [...state.stamps, ...added], seed: seed.version }
 }

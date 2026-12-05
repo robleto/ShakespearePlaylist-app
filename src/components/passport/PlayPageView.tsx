@@ -1,64 +1,37 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import type { Stamp } from '@/types/stamp'
 import type { Play } from '@/types/play'
-import type { Production } from '@/types/production'
 import { usePlaybook } from '@/hooks/usePlaybook'
-import { deriveMode, toRenderData } from '@/lib/stamps'
+import { deriveMode, statusLine } from '@/lib/stamps'
+import { useStampLanding } from '@/hooks/useStampLanding'
 import { PageRunner } from './PageRunner'
 import { PlayPlate } from './PlayPlate'
 import { SpecBlock } from './SpecBlock'
 import { AnnotQuotes } from './AnnotQuotes'
-import { DiscoveryAddendum } from './DiscoveryAddendum'
+import { FitTitle } from './FitTitle'
+import { FindShowingLink } from './FindShowingLink'
 import { StampOverlay } from './StampOverlay'
 import { StampSheet } from './StampSheet'
+import { StampCluster } from '@/components/book/StampCluster'
 
 type SheetMode = { kind: 'new'; playId: string } | { kind: 'edit'; stamp: Stamp } | null
 
-export function PlayPageView({ play, productions }: { play: Play; productions: Production[] }) {
+export function PlayPageView({ play }: { play: Play }) {
   const { stampsForPlay } = usePlaybook()
   const stamps = stampsForPlay(play.id)
   const mode = deriveMode(stamps)
-  const renderStamps = toRenderData(stamps).slice(0, 3)
   const [sheetMode, setSheetMode] = useState<SheetMode>(null)
 
-  // Animate the entrance of a newly-committed stamp exactly once. We
-  // diff the stamp ID set against the previous render; any new ID gets
-  // marked as `landingId` for the duration of the keyframe animation,
-  // then cleared so subsequent renders show the stamp at rest.
-  const [landingId, setLandingId] = useState<string | null>(null)
-  const seenIds = useRef<Set<string>>(new Set())
-  useEffect(() => {
-    const ids = stamps.map((s) => s.id)
-    let freshId: string | null = null
-    for (const id of ids) {
-      if (!seenIds.current.has(id)) {
-        freshId = id
-        break
-      }
-    }
-    seenIds.current = new Set(ids)
-    if (freshId) {
-      setLandingId(freshId)
-      const t = setTimeout(() => setLandingId(null), 360)
-      return () => clearTimeout(t)
-    }
-  }, [stamps])
+  const landingId = useStampLanding(stamps)
 
   function openEdit(stampId: string) {
     const target = stamps.find((s) => s.id === stampId)
     if (target) setSheetMode({ kind: 'edit', stamp: target })
   }
 
-  const statusText =
-    mode === 'unstamped'
-      ? 'STATUS · AWAITING INSPECTION'
-      : mode === 'nodata'
-        ? 'STATUS · ATTESTED · UNDOCUMENTED'
-        : mode === 'multi'
-          ? `STATUS · ATTESTED · ${String(stamps.length).padStart(2, '0')} VIEWINGS`
-          : 'STATUS · ATTESTED · 01 VIEWING'
+  const statusText = statusLine(mode, stamps.length)
 
   return (
     <>
@@ -74,23 +47,20 @@ export function PlayPageView({ play, productions }: { play: Play; productions: P
         <PageRunner page={play.pageNumber} />
         <div className="chrome-line thin" style={{ marginTop: 6 }} />
 
-        <h1
-          className="play-title"
-          style={{
-            fontSize: play.title.length > 18 ? 38 : 46,
-            margin: '14px 0 0',
-          }}
-        >
+        <FitTitle size="46px * var(--pp-title-k, 1)" style={{ margin: '14px 0 0' }}>
           {play.title}
-        </h1>
+        </FitTitle>
         <div className="play-sub" style={{ fontSize: 16, marginTop: 2 }}>
           {play.subtitle}
         </div>
 
+        {/* The stamp area is the one block that yields on a short
+            screen (see .pp-stamp-area), so the notable lines below
+            always keep a readable share of the leaf. */}
         <div
+          className="pp-stamp-area"
           style={{
             position: 'relative',
-            height: 240,
             margin: '4px -8px 6px',
             padding: 0,
             display: 'flex',
@@ -99,8 +69,23 @@ export function PlayPageView({ play, productions }: { play: Play; productions: P
             overflow: 'visible',
           }}
         >
-          <PlayPlate play={play} />
-          <StampOverlay mode={mode} stamps={renderStamps} onEdit={openEdit} landingId={landingId} />
+          {/* The plate lives inside the stamps once the play is attested,
+              so it shows exactly once: on the bare page while awaiting,
+              in ink on every stamp after. */}
+          {mode === 'unstamped' ? (
+            <>
+              <PlayPlate play={play} />
+              <StampOverlay mode={mode} stamps={[]} onEdit={openEdit} landingId={landingId} />
+            </>
+          ) : (
+            <StampCluster
+              play={play}
+              stamps={stamps}
+              landingId={landingId}
+              onEdit={(s) => openEdit(s.id)}
+              scales={[1.05, 0.92, 0.82, 0.74]}
+            />
+          )}
         </div>
 
         <div className="dotted" style={{ margin: '2px 0 10px' }} />
@@ -112,19 +97,13 @@ export function PlayPageView({ play, productions }: { play: Play; productions: P
         {/* Whichever block lands here takes whatever vertical space
             remains and scrolls internally if it overflows. Keeps the
             page-as-leaf bounded; user scrolls the section, not the leaf. */}
-        <div
-          style={{
-            flex: 1,
-            minHeight: 0,
-            overflowY: 'auto',
-            overscrollBehavior: 'contain',
-          }}
-        >
-          {mode === 'unstamped' && productions.length > 0 ? (
-            <DiscoveryAddendum productions={productions} />
-          ) : (
-            <AnnotQuotes quotes={play.notableLines} refs={play.notableLineRefs} />
+        <div className="pp-lines">
+          {mode === 'unstamped' && (
+            <div style={{ marginBottom: 10 }}>
+              <FindShowingLink playId={play.id} />
+            </div>
           )}
+          <AnnotQuotes quotes={play.notableLines} refs={play.notableLineRefs} />
         </div>
 
         {/* footer status + record affordance — fixed at the bottom of

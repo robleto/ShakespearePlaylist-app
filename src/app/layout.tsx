@@ -1,10 +1,10 @@
 import './globals.css'
+import '@/components/book/book.css'
 import type { Metadata, Viewport } from 'next'
-import { EB_Garamond, IBM_Plex_Sans, IBM_Plex_Mono } from 'next/font/google'
+import { Cinzel, EB_Garamond, IBM_Plex_Sans, IBM_Plex_Mono } from 'next/font/google'
 import { StampDefs } from '@/components/passport/StampDefs'
-import { SwipeNav } from '@/components/passport/SwipeNav'
-import { AppChrome } from '@/components/passport/AppChrome'
-import GoogleAnalytics from './GoogleAnalytics';
+import { TopNav } from '@/components/TopNav'
+import GoogleAnalytics from './GoogleAnalytics'
 
 const garamond = EB_Garamond({
   subsets: ['latin'],
@@ -12,6 +12,14 @@ const garamond = EB_Garamond({
   style: ['normal', 'italic'],
   display: 'swap',
   variable: '--font-display',
+})
+
+/* Titling face for play names and the site mark: carved Roman capitals. */
+const cinzel = Cinzel({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  display: 'swap',
+  variable: '--font-title',
 })
 
 const plexSans = IBM_Plex_Sans({
@@ -45,21 +53,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       data-edition="light"
-      className={`${garamond.variable} ${plexSans.variable} ${plexMono.variable}`}
+      className={`${garamond.variable} ${cinzel.variable} ${plexSans.variable} ${plexMono.variable}`}
     >
       <body>
         <GoogleAnalytics />
         <StampDefs />
-        <aside className="handheld-notice" role="note">
-          <span className="hn-title">Notice of Form · For handheld carriage</span>
-          <span className="hn-body">
-            Rendered at issue size. Open this URL on a phone to attend.
-          </span>
-        </aside>
-        <main className="page-stage">
-          <SwipeNav>{children}</SwipeNav>
-        </main>
-        <AppChrome />
+        <TopNav />
+        {children}
       </body>
     </html>
   )
