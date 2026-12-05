@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The passport cover's seal reduced to what survives at 16px: foil
+       ring, proscenium arch with drawn curtains, stage floor, footlights. -->
+  <rect width="64" height="64" rx="13" fill="#1d2843"/>
+  <circle cx="32" cy="32" r="25" fill="none" stroke="#cdb07a" stroke-width="3"/>
+  <path d="M20.5 42V30a11.5 11.5 0 0 1 23 0v12" fill="none" stroke="#cdb07a" stroke-width="3.2"/>
+  <path d="M22 28.5c3 0 5.5 4 6 9.5h-6zM42 28.5c-3 0-5.5 4-6 9.5h6z" fill="#cdb07a"/>
+  <path d="M15.5 42h33" stroke="#cdb07a" stroke-width="3.2" stroke-linecap="round"/>
+  <g fill="#cdb07a">
+    <circle cx="25" cy="48" r="2"/>
+    <circle cx="32" cy="48" r="2"/>
+    <circle cx="39" cy="48" r="2"/>
+  </g>
+</svg>
