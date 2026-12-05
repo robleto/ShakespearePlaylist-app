@@ -10,6 +10,7 @@ import { PageRunner } from './PageRunner'
 import { PlayPlate } from './PlayPlate'
 import { SpecBlock } from './SpecBlock'
 import { AnnotQuotes } from './AnnotQuotes'
+import { FitTitle } from './FitTitle'
 import { FindShowingLink } from './FindShowingLink'
 import { StampOverlay } from './StampOverlay'
 import { StampSheet } from './StampSheet'
@@ -46,15 +47,9 @@ export function PlayPageView({ play }: { play: Play }) {
         <PageRunner page={play.pageNumber} />
         <div className="chrome-line thin" style={{ marginTop: 6 }} />
 
-        <h1
-          className="play-title"
-          style={{
-            fontSize: `calc(${play.title.length > 18 ? 38 : 46}px * var(--pp-title-k, 1))`,
-            margin: '14px 0 0',
-          }}
-        >
+        <FitTitle size="46px * var(--pp-title-k, 1)" style={{ margin: '14px 0 0' }}>
           {play.title}
-        </h1>
+        </FitTitle>
         <div className="play-sub" style={{ fontSize: 16, marginTop: 2 }}>
           {play.subtitle}
         </div>

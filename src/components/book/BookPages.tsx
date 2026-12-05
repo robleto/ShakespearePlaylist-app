@@ -11,6 +11,7 @@ import { deriveMode, formatRole, formatStampDate, formatVenue, statusLine } from
 import { AnnotQuotes } from '@/components/passport/AnnotQuotes'
 import { StampAwaiting } from '@/components/passport/Stamp'
 import { PlaybookSeal } from '@/components/passport/PlaybookSeal'
+import { FitTitle } from '@/components/passport/FitTitle'
 import { PageRunner } from '@/components/passport/PageRunner'
 import { StampCluster } from './StampCluster'
 
@@ -178,12 +179,9 @@ export function PlayDetailsPage({ play }: { play: Play }) {
       <PageRunner page={play.pageNumber} total={PLAYS.length} />
       <div className="chrome-line thin" style={{ marginTop: 6 }} />
 
-      <h2
-        className="play-title"
-        style={{ fontSize: play.title.length > 22 ? 42 : 56, margin: '22px 0 0' }}
-      >
+      <FitTitle as="h2" size="56px" style={{ margin: '22px 0 0' }}>
         {play.title}
-      </h2>
+      </FitTitle>
       <div className="play-sub" style={{ fontSize: 19, marginTop: 6 }}>
         {play.subtitle}
       </div>
