@@ -29,7 +29,9 @@ const SWIPE_COMMIT = 56
 export function MobileBook() {
   const router = useRouter()
   const { shown, turn, settledOn, finish } = usePageTurn()
-  const touch = useRef<{ x: number; y: number } | null>(null)
+  // Start point plus the last point seen, so a gesture the browser
+  // cancels mid-way (touchcancel, no touchend) can still be judged.
+  const touch = useRef<{ x: number; y: number; lx: number; ly: number } | null>(null)
 
   const go = (loc: Location) => router.push(locationHref(loc))
 
@@ -50,16 +52,32 @@ export function MobileBook() {
   const closed = settledOn.kind === 'cover'
 
   function onTouchStart(e: React.TouchEvent) {
-    touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
+    if (e.touches.length !== 1) {
+      touch.current = null
+      return
+    }
+    const { clientX: x, clientY: y } = e.touches[0]
+    touch.current = { x, y, lx: x, ly: y }
   }
-  function onTouchEnd(e: React.TouchEvent) {
+  function onTouchMove(e: React.TouchEvent) {
+    if (!touch.current) return
+    touch.current.lx = e.touches[0].clientX
+    touch.current.ly = e.touches[0].clientY
+  }
+  function judge(endX: number, endY: number) {
     const start = touch.current
     touch.current = null
     if (!start) return
-    const dx = e.changedTouches[0].clientX - start.x
-    const dy = e.changedTouches[0].clientY - start.y
+    const dx = endX - start.x
+    const dy = endY - start.y
     if (Math.abs(dx) < SWIPE_COMMIT || Math.abs(dx) < Math.abs(dy) * 1.2) return
     go(dx < 0 ? nextLocation(settledOn) : prevLocation(settledOn))
+  }
+  function onTouchEnd(e: React.TouchEvent) {
+    judge(e.changedTouches[0].clientX, e.changedTouches[0].clientY)
+  }
+  function onTouchCancel() {
+    if (touch.current) judge(touch.current.lx, touch.current.ly)
   }
 
   return (
@@ -84,7 +102,9 @@ export function MobileBook() {
       <div
         className={`mb-stage ${closed ? 'is-closed' : ''}`}
         onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
+        onTouchCancel={onTouchCancel}
         style={{ touchAction: 'pan-y' }}
       >
         <div

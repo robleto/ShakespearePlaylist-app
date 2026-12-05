@@ -1,7 +1,7 @@
 import './globals.css'
 import '@/components/book/book.css'
 import type { Metadata, Viewport } from 'next'
-import { EB_Garamond, IBM_Plex_Sans, IBM_Plex_Mono } from 'next/font/google'
+import { Cinzel, EB_Garamond, IBM_Plex_Sans, IBM_Plex_Mono } from 'next/font/google'
 import { StampDefs } from '@/components/passport/StampDefs'
 import { TopNav } from '@/components/TopNav'
 import GoogleAnalytics from './GoogleAnalytics'
@@ -12,6 +12,14 @@ const garamond = EB_Garamond({
   style: ['normal', 'italic'],
   display: 'swap',
   variable: '--font-display',
+})
+
+/* Titling face for play names and the site mark: carved Roman capitals. */
+const cinzel = Cinzel({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  display: 'swap',
+  variable: '--font-title',
 })
 
 const plexSans = IBM_Plex_Sans({
@@ -45,7 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       data-edition="light"
-      className={`${garamond.variable} ${plexSans.variable} ${plexMono.variable}`}
+      className={`${garamond.variable} ${cinzel.variable} ${plexSans.variable} ${plexMono.variable}`}
     >
       <body>
         <GoogleAnalytics />
