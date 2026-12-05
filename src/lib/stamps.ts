@@ -95,3 +95,11 @@ export function toRenderData(stamps: Stamp[]): StampRenderData[] {
     role: formatRole(s),
   }))
 }
+
+/** Registry status line shown at the foot of a play page. */
+export function statusLine(mode: StampMode, count: number): string {
+  if (mode === 'unstamped') return 'STATUS · AWAITING INSPECTION'
+  if (mode === 'nodata') return 'STATUS · ATTESTED · UNDOCUMENTED'
+  if (mode === 'multi') return `STATUS · ATTESTED · ${String(count).padStart(2, '0')} VIEWINGS`
+  return 'STATUS · ATTESTED · 01 VIEWING'
+}

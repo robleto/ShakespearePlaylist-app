@@ -1,0 +1,851 @@
+/* ── THE PASSPORT ──────────────────────────────────────────────────
+ * Two editions of one book, both drawn from play data and both turned
+ * by usePageTurn:
+ *   phone (<1024px)  MobileBook — the cover, then one page per play in
+ *                    the phone layout, turning about the left edge.
+ *   desktop          DesktopBook — a two-page spread per play: data
+ *                    page on the left, visa page on the right.
+ * Shared here: cover, paper, backdrop and stamp impressions.
+ */
+
+:root {
+  --cloth: #1d2843;
+  --cloth-deep: #151d33;
+  --foil: #cdb07a;
+  --radius: 16px;
+  /* passport security print: faint interlaced guilloche waves */
+  --guilloche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28'%3E%3Cg fill='none' stroke='%231b2742' stroke-opacity='.075' stroke-width='.6'%3E%3Cpath d='M0 14 C15 2 15 2 30 14 S45 26 60 14 S75 2 90 14 S105 26 120 14'/%3E%3Cpath d='M0 14 C15 26 15 26 30 14 S45 2 60 14 S75 26 90 14 S105 2 120 14'/%3E%3Cpath d='M0 7 C20 0 20 0 40 7 S60 14 80 7 S100 0 120 7'/%3E%3Cpath d='M0 21 C20 28 20 28 40 21 S60 14 80 21 S100 28 120 21'/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-edition='dark'] {
+  --guilloche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28'%3E%3Cg fill='none' stroke='%23d6cdb8' stroke-opacity='.06' stroke-width='.6'%3E%3Cpath d='M0 14 C15 2 15 2 30 14 S45 26 60 14 S75 2 90 14 S105 26 120 14'/%3E%3Cpath d='M0 14 C15 26 15 26 30 14 S45 2 60 14 S75 26 90 14 S105 2 120 14'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.route-source {
+  display: none;
+}
+
+/* The passport set down on a wooden desk, seen through a pane of
+ * frosted glass (::after) so the wood reads as warmth and texture
+ * behind the book rather than competing with it. */
+.page-stage {
+  position: relative;
+  z-index: 0; /* own stacking context so the fixed backdrop sits behind */
+}
+.page-stage::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url('/Wooden-Surface.jpg') center / cover no-repeat;
+  filter: saturate(0.85);
+}
+
+/* Frost: a smoked, walnut-dark tint over a dimmed, blurred backdrop,
+ * with a fine grain so the pane reads as material, not a blur. Three
+ * thicknesses via data-frost on .page-stage: thin | frost | thick. */
+.page-stage {
+  --frost-tint: rgba(16, 11, 8, 0.6);
+  --frost-blur: blur(1px) saturate(0.8) brightness(0.7);
+  --frost-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.07'/%3E%3C/svg%3E");
+}
+.page-stage[data-frost='thin'] {
+  --frost-tint: rgba(16, 11, 8, 0.4);
+  --frost-blur: blur(1px) saturate(0.85) brightness(0.8);
+}
+.page-stage[data-frost='thick'] {
+  --frost-tint: rgba(12, 8, 6, 0.8);
+  --frost-blur: blur(1px) saturate(0.7) brightness(0.6);
+}
+.page-stage::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    var(--frost-grain) 0 0 / 160px 160px,
+    var(--frost-tint);
+  -webkit-backdrop-filter: var(--frost-blur);
+  backdrop-filter: var(--frost-blur);
+}
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .page-stage::after {
+    background-color: var(--paper);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .page-stage::after {
+    background-color: var(--paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ── cloth cover, laid out like a passport ── */
+.book-cover {
+  --ink: var(--foil);
+  position: relative;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 64px 40px 58px;
+  text-align: center;
+  color: var(--foil);
+  border-radius: 4px var(--radius) var(--radius) 4px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 4px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.3), transparent 7%), var(--cloth);
+}
+/* gold-foil type: a soft highlight across the letterforms */
+.book-cover-nation,
+.book-cover-word {
+  background: linear-gradient(170deg, #e6cf98 0%, #b8955a 45%, #dcc082 70%, #a9864d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.book-cover-nation {
+  font-family: var(--font-display), serif;
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 1.12;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.book-cover-seal {
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35));
+}
+.book-cover-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+}
+/* progress: 39 foil ticks in book order, filled when attested */
+.cover-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.cover-ticks {
+  display: flex;
+  gap: 3px;
+}
+.cover-ticks span {
+  width: 3px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--foil);
+  opacity: 0.22;
+}
+.cover-ticks span.on {
+  opacity: 1;
+  box-shadow: 0 0 0 0.5px rgba(230, 207, 152, 0.4);
+}
+.cover-count {
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--foil);
+  opacity: 0.85;
+}
+.book-cover-word {
+  font-family: var(--font-display), serif;
+  font-weight: 500;
+  font-size: 34px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  padding-left: 0.34em;
+}
+.book-cover-sub {
+  font-family: var(--font-display), serif;
+  font-style: italic;
+  font-size: 16px;
+  margin-top: 4px;
+  color: var(--foil);
+  opacity: 0.85;
+}
+.book-cover-hint {
+  margin-top: 22px;
+  font-family: var(--font-mono), monospace;
+  font-size: 8px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--foil);
+  opacity: 0.55;
+}
+
+/* ── phone edition: one page at a time ── */
+.mobile-book {
+  --mb-turn: 720ms;
+  --mb-ease: cubic-bezier(0.45, 0.05, 0.2, 1);
+  flex: 1;
+  display: flex;
+  padding: 10px 10px 12px;
+  box-sizing: border-box;
+}
+.mb-stage {
+  position: relative;
+  flex: 1;
+  perspective: 1800px;
+}
+.mb-page,
+.mb-leaf,
+.mb-face {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+.mb-page {
+  overflow: hidden;
+  box-shadow:
+    0 22px 44px -20px rgba(27, 39, 66, 0.6),
+    0 4px 10px -4px rgba(0, 0, 0, 0.25);
+}
+.mb-stage.is-closed .mb-page {
+  cursor: pointer;
+}
+.mobile-book .page {
+  border-radius: var(--radius);
+  background-image: var(--guilloche);
+  background-size: 120px 28px;
+  background-color: var(--paper);
+}
+.mobile-book .page::after {
+  border-radius: inherit;
+}
+.mobile-book .book-cover {
+  padding: 60px 28px 44px;
+}
+.mobile-book .book-cover-nation {
+  font-size: 26px;
+}
+.mobile-book .book-cover-word {
+  font-size: 30px;
+}
+
+/* the turning page — hinged on the left edge */
+.mb-leaf {
+  z-index: 5;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  animation: var(--mb-turn) var(--mb-ease) forwards;
+  pointer-events: none;
+}
+.mb-leaf.fwd {
+  animation-name: mb-turn-away;
+}
+.mb-leaf.back {
+  animation-name: mb-turn-in;
+}
+@keyframes mb-turn-away {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-180deg);
+  }
+}
+@keyframes mb-turn-in {
+  from {
+    transform: rotateY(-180deg);
+  }
+  to {
+    transform: rotateY(0deg);
+  }
+}
+.mb-face {
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.mb-face.back {
+  transform: rotateY(180deg);
+  background-image: var(--guilloche);
+  background-size: 120px 28px;
+  background-color: var(--paper-deep);
+}
+.mb-face.back.is-board {
+  background: var(--cloth-deep);
+}
+.mb-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(27, 39, 66, 0.4), rgba(27, 39, 66, 0.1));
+  opacity: 0;
+  animation: var(--mb-turn) var(--mb-ease) forwards;
+}
+.mb-leaf.fwd .mb-shade {
+  animation-name: mb-shade-out;
+}
+.mb-leaf.back .mb-shade {
+  animation-name: mb-shade-in;
+}
+@keyframes mb-shade-out {
+  0% {
+    opacity: 0;
+  }
+  60%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes mb-shade-in {
+  0%,
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-book {
+    --mb-turn: 1ms;
+  }
+}
+
+/* ── desktop edition ── */
+.desktop-book {
+  display: none;
+}
+
+/* Passport stamp impressions — shared by the phone leaf and the
+ * desktop visa page. Each sits at a slot centre inside a positioned box. */
+.stamp-slot {
+  position: absolute;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.stamp-slot:focus-visible {
+  outline: 1px dashed var(--ink-soft);
+  outline-offset: 4px;
+}
+.pp-stamp {
+  display: block;
+  overflow: visible;
+  mix-blend-mode: multiply;
+  filter: url(#stamp-rough);
+  opacity: 0.9;
+}
+[data-edition='dark'] .pp-stamp {
+  mix-blend-mode: screen;
+}
+
+@media (min-width: 1024px) {
+  .handheld-notice {
+    display: none;
+  }
+  .page-stage {
+    min-height: calc(100dvh - var(--topnav-height));
+    padding: 28px 24px calc(var(--chrome-height) + 24px);
+  }
+  .page-stage > .mobile-book {
+    display: none;
+  }
+
+  .desktop-book {
+    --leaf-h: clamp(500px, calc(100dvh - 180px - var(--topnav-height)), 700px);
+    --leaf-w: min(calc(var(--leaf-h) * 0.704), calc(50vw - 120px));
+    --turn: 900ms;
+    --turn-ease: cubic-bezier(0.45, 0.05, 0.2, 1);
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+  }
+
+  /* the bound volume — two leaves side by side */
+  .book {
+    position: relative;
+    width: calc(var(--leaf-w) * 2);
+    height: var(--leaf-h);
+    perspective: 2600px;
+    transform-style: preserve-3d;
+    transition: transform var(--turn) var(--turn-ease);
+  }
+  /* closed: only the right half (the cover) is present; centre it */
+  .book.is-closed {
+    transform: translateX(calc(var(--leaf-w) * -0.5));
+  }
+
+  /* boards behind the text block, a few px proud of the paper */
+  .book-case {
+    position: absolute;
+    top: -8px;
+    bottom: -8px;
+    left: -10px;
+    right: -10px;
+    border-radius: calc(var(--radius) + 4px);
+    background:
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px),
+      var(--cloth-deep);
+    box-shadow:
+      0 40px 70px -30px rgba(27, 39, 66, 0.55),
+      0 10px 22px -10px rgba(0, 0, 0, 0.35);
+    transition: left var(--turn) var(--turn-ease);
+  }
+  .book.is-closed .book-case {
+    left: calc(50% - 2px);
+  }
+
+  .book-half {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+  }
+  .book-left {
+    left: 0;
+  }
+  .book-right {
+    left: 50%;
+  }
+  .book.is-closed .book-right {
+    cursor: pointer;
+  }
+
+  /* spine shadow across the gutter */
+  .book-gutter {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 28px);
+    width: 56px;
+    pointer-events: none;
+    z-index: 2;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(27, 39, 66, 0.07) 38%,
+      rgba(27, 39, 66, 0.2) 50%,
+      rgba(27, 39, 66, 0.07) 62%,
+      transparent 100%
+    );
+  }
+
+  /* ── the turning leaf ── */
+  .book-leaf {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    z-index: 6;
+    transform-style: preserve-3d;
+    animation-duration: var(--turn);
+    animation-timing-function: var(--turn-ease);
+    animation-fill-mode: forwards;
+    pointer-events: none;
+  }
+  .book-leaf.fwd {
+    left: 50%;
+    transform-origin: left center;
+    animation-name: leaf-turn-fwd;
+  }
+  .book-leaf.back {
+    left: 0;
+    transform-origin: right center;
+    animation-name: leaf-turn-back;
+  }
+  @keyframes leaf-turn-fwd {
+    from {
+      transform: rotateY(0deg);
+    }
+    to {
+      transform: rotateY(-180deg);
+    }
+  }
+  @keyframes leaf-turn-back {
+    from {
+      transform: rotateY(0deg);
+    }
+    to {
+      transform: rotateY(180deg);
+    }
+  }
+
+  .leaf-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .leaf-face.back {
+    transform: rotateY(180deg);
+  }
+
+  /* light falls off as the leaf stands up from the page */
+  .leaf-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(27, 39, 66, 0.35), rgba(27, 39, 66, 0.08));
+    opacity: 0;
+    animation: var(--turn) var(--turn-ease) forwards;
+  }
+  .book-leaf.back .leaf-shade {
+    background: linear-gradient(270deg, rgba(27, 39, 66, 0.35), rgba(27, 39, 66, 0.08));
+  }
+  .leaf-face.front .leaf-shade {
+    animation-name: leaf-shade-out;
+  }
+  .leaf-face.back .leaf-shade {
+    animation-name: leaf-shade-in;
+  }
+  @keyframes leaf-shade-out {
+    0% {
+      opacity: 0;
+    }
+    50%,
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes leaf-shade-in {
+    0%,
+    50% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* ── leaves (paper pages) ── */
+  .leaf {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    padding: 30px 34px 22px;
+  }
+  .leaf-left {
+    border-radius: var(--radius) 0 0 var(--radius);
+    padding-right: 40px;
+  }
+  .leaf-right {
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding-left: 40px;
+  }
+  .leaf.page {
+    background-image: var(--guilloche);
+    background-size: 120px 28px;
+    background-color: var(--paper);
+  }
+  .leaf.page::after {
+    background: none;
+  }
+  .leaf-left.page::after {
+    background: linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.05),
+      transparent 6%,
+      transparent 86%,
+      rgba(0, 0, 0, 0.08)
+    );
+  }
+  .leaf-right.page::after {
+    background: linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.08),
+      transparent 14%,
+      transparent 94%,
+      rgba(0, 0, 0, 0.05)
+    );
+  }
+
+  .leaf-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .leaf-left .leaf-scroll {
+    flex: 1 1 auto;
+  }
+  /* server render, before the leaf has measured what fits */
+  .leaf-left[data-fit='pending'] .dp-grid,
+  .leaf-left[data-fit='pending'] .leaf-scroll {
+    visibility: hidden;
+  }
+  .leaf-left .annot {
+    font-size: 14px;
+  }
+
+  /* data page: labelled fields, passport-style */
+  .dp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 18px;
+    margin: 18px 0 14px;
+    padding: 12px 0 14px;
+    border-top: 1px solid var(--ink-faint);
+    border-bottom: 1px solid var(--ink-faint);
+  }
+  .dp-field.wide {
+    grid-column: 1 / -1;
+  }
+  .dp-k {
+    font-family: var(--font-mono), monospace;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .dp-v {
+    font-family: var(--font-mono), monospace;
+    font-size: 12px;
+    margin-top: 3px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* machine-readable zone */
+  .mrz {
+    flex-shrink: 0;
+    margin: 12px -6px 0;
+    padding: 10px 6px 2px;
+    border-top: 1px solid var(--ink-hair);
+    font-family: var(--font-mono), monospace;
+    /* 44 mono glyphs at ~0.6em + 0.16em tracking ≈ 0.76em each */
+    font-size: min(12px, calc((var(--leaf-w) - 86px) / 33.5));
+    line-height: 1.5;
+    letter-spacing: 0.16em;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* visa page: free-standing stamp impressions */
+  .stamp-zone {
+    position: relative;
+    flex: 0 0 auto;
+    height: clamp(230px, 52%, 380px);
+    margin: 8px -12px 10px;
+  }
+
+  /* register: the stamp field */
+  .register-runner-title {
+    max-width: 55%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  /* register: ledger of viewings */
+  .ledger-head {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono), monospace;
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink);
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--ink);
+    margin-bottom: 4px;
+  }
+  .ledger {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .ledger-row {
+    display: grid;
+    grid-template-columns: 22px 92px 1fr;
+    gap: 10px;
+    align-items: baseline;
+    width: 100%;
+    padding: 9px 0;
+    background: transparent;
+    border: none;
+    border-bottom: 1px dotted var(--ink-hair);
+    text-align: left;
+    color: var(--ink);
+    cursor: pointer;
+    font-family: var(--font-mono), monospace;
+  }
+  .ledger li:last-child .ledger-row {
+    border-bottom: none;
+  }
+  .ledger-row:hover .ledger-co,
+  .ledger-row:focus-visible .ledger-co {
+    color: var(--vermilion);
+  }
+  .ledger-row:focus-visible {
+    outline: 1px dashed var(--vermilion);
+    outline-offset: 2px;
+  }
+  .ledger-num {
+    font-size: 9px;
+    color: var(--ink-faint);
+  }
+  .ledger-date {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--vermilion);
+    white-space: nowrap;
+  }
+  .ledger-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .ledger-co {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 160ms ease-out;
+  }
+  .ledger-meta {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .leaf-foot {
+    flex-shrink: 0;
+    margin-top: 10px;
+  }
+  .leaf-foot-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .record-btn {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    padding: 6px 10px;
+    border: 1px solid var(--ink-faint);
+    color: var(--ink);
+    background: transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      border-color 160ms ease-out,
+      color 160ms ease-out;
+  }
+  .record-btn.is-empty {
+    border: 1px dashed var(--vermilion);
+    color: var(--vermilion);
+  }
+  .record-btn:hover,
+  .record-btn:focus-visible {
+    border-color: var(--vermilion);
+    color: var(--vermilion);
+    outline: none;
+  }
+
+  /* ── navigation ── */
+  .book-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 8;
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid var(--ink-faint);
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 0 6px 16px -8px rgba(27, 39, 66, 0.5);
+    transition:
+      color 160ms ease-out,
+      border-color 160ms ease-out,
+      transform 160ms ease-out;
+  }
+  .book-nav[hidden] {
+    display: none;
+  }
+  .book-nav svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .book-nav.prev {
+    left: -34px;
+  }
+  .book-nav.next {
+    right: -34px;
+  }
+  .book-nav:hover,
+  .book-nav:focus-visible {
+    color: var(--vermilion);
+    border-color: var(--vermilion);
+    outline: none;
+  }
+  .book-nav.prev:hover {
+    transform: translateX(-2px);
+  }
+  .book-nav.next:hover {
+    transform: translateX(2px);
+  }
+
+  .book-counter {
+    background: var(--paper);
+    box-shadow: 0 4px 12px -6px rgba(27, 39, 66, 0.45);
+    font-size: 9px;
+    letter-spacing: 0.24em;
+    color: var(--ink-soft);
+    padding: 6px 14px;
+    border: 1px solid var(--ink-hair);
+    border-radius: 999px;
+    min-width: 72px;
+    text-align: center;
+  }
+}
+
+/* Stamps scale with the leaf: --leaf-h runs 500–700px with the
+ * viewport height (less the top nav), and the cluster multiplies its
+ * scale by --stamp-k. */
+@media (min-width: 1024px) and (max-height: 923px) {
+  .desktop-book {
+    --stamp-k: 0.86;
+  }
+}
+@media (min-width: 1024px) and (max-height: 823px) {
+  .desktop-book {
+    --stamp-k: 0.76;
+  }
+}
+@media (min-width: 1024px) and (max-height: 743px) {
+  .desktop-book {
+    --stamp-k: 0.68;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .desktop-book {
+    --turn: 1ms;
+  }
+}

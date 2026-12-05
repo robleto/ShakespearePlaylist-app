@@ -1,0 +1,116 @@
+'use client'
+
+import { useRef } from 'react'
+import { useRouter } from 'next/navigation'
+import { getPlay } from '@/lib/plays'
+import { type Location, locationHref, nextLocation, prevLocation } from '@/lib/navigation'
+import { usePageTurn } from '@/hooks/usePageTurn'
+import { PlayPageView } from '@/components/passport/PlayPageView'
+import { CoverFace } from './BookPages'
+
+/*
+ * Phone edition: the same passport, one page at a time.
+ *
+ * The closed cover is the home screen. Each play is a single leaf in
+ * the phone layout. Pages turn about the left edge, like a passport
+ * held in one hand:
+ *
+ *   forward  — the current page lifts and swings away to the left,
+ *              revealing the next page already lying underneath.
+ *   backward — the previous page swings back in from the left and
+ *              settles on top of the current one.
+ *
+ * Swipe, the edge zones (on the framed tablet card) and the shared
+ * arrow-key handler all just change the route; usePageTurn animates.
+ */
+
+const SWIPE_COMMIT = 56
+
+export function MobileBook() {
+  const router = useRouter()
+  const { shown, turn, settledOn, finish } = usePageTurn()
+  const touch = useRef<{ x: number; y: number } | null>(null)
+
+  const go = (loc: Location) => router.push(locationHref(loc))
+
+  function pageFor(loc: Location): React.ReactNode {
+    if (loc.kind === 'play') {
+      const play = getPlay(loc.playId)
+      if (play) {
+        return <PlayPageView play={play} />
+      }
+    }
+    return <CoverFace hint="Tap to open" />
+  }
+
+  // Forward: the old page is the leaf, the new one waits underneath.
+  // Backward: the current page stays put, the previous one swings in.
+  const base = turn ? (turn.dir === 'fwd' ? turn.to : turn.from) : shown
+  const leaf = turn ? (turn.dir === 'fwd' ? turn.from : turn.to) : null
+  const closed = settledOn.kind === 'cover'
+
+  function onTouchStart(e: React.TouchEvent) {
+    touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
+  }
+  function onTouchEnd(e: React.TouchEvent) {
+    const start = touch.current
+    touch.current = null
+    if (!start) return
+    const dx = e.changedTouches[0].clientX - start.x
+    const dy = e.changedTouches[0].clientY - start.y
+    if (Math.abs(dx) < SWIPE_COMMIT || Math.abs(dx) < Math.abs(dy) * 1.2) return
+    go(dx < 0 ? nextLocation(settledOn) : prevLocation(settledOn))
+  }
+
+  return (
+    <div className="mobile-book">
+      <button
+        type="button"
+        aria-label="Previous page"
+        className="edge-zone left"
+        onClick={() => go(prevLocation(settledOn))}
+      >
+        <span className="hint">‹</span>
+      </button>
+      <button
+        type="button"
+        aria-label="Next page"
+        className="edge-zone right"
+        onClick={() => go(nextLocation(settledOn))}
+      >
+        <span className="hint">›</span>
+      </button>
+
+      <div
+        className={`mb-stage ${closed ? 'is-closed' : ''}`}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+        style={{ touchAction: 'pan-y' }}
+      >
+        <div
+          className="mb-page"
+          onClick={closed && !turn ? () => go(nextLocation(settledOn)) : undefined}
+        >
+          {pageFor(base)}
+        </div>
+
+        {turn && leaf && (
+          <div
+            key={turn.key}
+            className={`mb-leaf ${turn.dir}`}
+            onAnimationEnd={(e) => {
+              if (e.target === e.currentTarget) finish(turn.key)
+            }}
+            aria-hidden
+          >
+            <div className="mb-face front">
+              {pageFor(leaf)}
+              <div className="mb-shade" />
+            </div>
+            <div className={`mb-face back ${leaf.kind === 'cover' ? 'is-board' : ''}`} />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

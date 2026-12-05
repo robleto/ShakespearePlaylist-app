@@ -31,3 +31,24 @@ export function productionsForPlay(playId: string): Production[] {
     .productions.filter((p) => p.playId === playId)
     .sort((a, b) => a.startDate.localeCompare(b.startDate))
 }
+
+/** Every listed production, grouped by play and sorted by start date. */
+export function productionsByPlay(): Record<string, Production[]> {
+  const out: Record<string, Production[]> = {}
+  for (const p of load().productions) {
+    ;(out[p.playId] ??= []).push(p)
+  }
+  for (const list of Object.values(out)) {
+    list.sort((a, b) => a.startDate.localeCompare(b.startDate))
+  }
+  return out
+}
+
+/** Every listed production, sorted by start date. */
+export function allProductions(): Production[] {
+  return [...load().productions].sort((a, b) => a.startDate.localeCompare(b.startDate))
+}
+
+export function productionsLastPublished(): string | null {
+  return load().lastPublished
+}
