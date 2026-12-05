@@ -49,7 +49,7 @@ export function PlayPageView({ play }: { play: Play }) {
         <h1
           className="play-title"
           style={{
-            fontSize: play.title.length > 18 ? 38 : 46,
+            fontSize: `calc(${play.title.length > 18 ? 38 : 46}px * var(--pp-title-k, 1))`,
             margin: '14px 0 0',
           }}
         >
@@ -59,10 +59,13 @@ export function PlayPageView({ play }: { play: Play }) {
           {play.subtitle}
         </div>
 
+        {/* The stamp area is the one block that yields on a short
+            screen (see .pp-stamp-area), so the notable lines below
+            always keep a readable share of the leaf. */}
         <div
+          className="pp-stamp-area"
           style={{
             position: 'relative',
-            height: 240,
             margin: '4px -8px 6px',
             padding: 0,
             display: 'flex',
@@ -99,14 +102,7 @@ export function PlayPageView({ play }: { play: Play }) {
         {/* Whichever block lands here takes whatever vertical space
             remains and scrolls internally if it overflows. Keeps the
             page-as-leaf bounded; user scrolls the section, not the leaf. */}
-        <div
-          style={{
-            flex: 1,
-            minHeight: 0,
-            overflowY: 'auto',
-            overscrollBehavior: 'contain',
-          }}
-        >
+        <div className="pp-lines">
           {mode === 'unstamped' && (
             <div style={{ marginBottom: 10 }}>
               <FindShowingLink playId={play.id} />

@@ -231,6 +231,84 @@
   font-size: 30px;
 }
 
+/* ── phone leaf layout: the notable lines always keep a share ──
+ * The leaf is a fixed-height column. Everything in it is content-sized
+ * except the stamp area, which is the one block allowed to give: it
+ * starts from --pp-stamp-h and flex-shrinks to its floor when the lines
+ * need room. Stamps scale with it through --stamp-k. */
+.mobile-book {
+  --pp-stamp-h: 240px;
+}
+.pp-stamp-area {
+  flex: 0 1 var(--pp-stamp-h);
+  min-height: calc(var(--pp-stamp-h) * 0.72);
+}
+.pp-lines {
+  flex: 1 1 0;
+  min-height: var(--pp-lines-min, 84px); /* label + the first lines; the rest scrolls */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Spec as a 2×2 grid of label-over-value cells, like the desktop data
+ * page: half the height of four stacked rows. */
+.mobile-book .spec {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 14px;
+}
+.mobile-book .spec .row {
+  flex-direction: column;
+  gap: 1px;
+  padding: 3px 0 4px;
+  border-bottom: 1px dotted var(--ink-hair);
+}
+.mobile-book .spec .row:nth-last-child(-n + 2) {
+  border-bottom: none;
+}
+.mobile-book .spec .k {
+  flex: none;
+  min-width: 0;
+  font-size: 8px;
+}
+
+/* Phones only (the ≥600px framed card has a fixed 740px height): step
+ * the stamp area and the stamps down with the viewport height. */
+@media (max-width: 599px) and (max-height: 780px) {
+  .mobile-book {
+    --pp-stamp-h: 196px;
+    --stamp-k: 0.84;
+  }
+}
+@media (max-width: 599px) and (max-height: 700px) {
+  .mobile-book {
+    --pp-stamp-h: 156px;
+    --stamp-k: 0.68;
+  }
+}
+/* SE-class phones: smaller title and stamps, a tighter lines floor,
+ * and as a last resort the leaf scrolls rather than clipping its
+ * footer (status + Record). */
+@media (max-width: 599px) and (max-height: 620px) {
+  .mobile-book {
+    --pp-stamp-h: 124px;
+    --stamp-k: 0.54;
+    --pp-title-k: 0.72;
+    --pp-lines-min: 66px;
+  }
+  .mobile-book .mb-page > .page {
+    overflow-y: auto;
+  }
+  /* one spec row: Class + Runtime, the two a theatre-goer reaches for */
+  .mobile-book .spec .row:nth-child(2),
+  .mobile-book .spec .row:nth-child(3) {
+    display: none;
+  }
+  .mobile-book .spec .row {
+    border-bottom: none;
+  }
+}
+
 /* the turning page — hinged on the left edge */
 .mb-leaf {
   z-index: 5;
