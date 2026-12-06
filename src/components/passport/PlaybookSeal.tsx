@@ -42,11 +42,13 @@ export function PlaybookSeal({ size = 120 }: { size?: number }) {
       <text
         fontFamily="var(--font-mono), monospace"
         fontSize="6.2"
-        letterSpacing="3"
+        letterSpacing="2.2"
         fill="currentColor"
       >
+        {/* Tracking sized so the text spans the 145-unit arc exactly; a
+            textPath silently drops glyphs that run past the path's end. */}
         <textPath href="#seal-arc-top" startOffset="50%" textAnchor="middle">
-          SHAKESPEARE · PLAYBOOK
+          SHAKESPEARE · PRODUCTIONS
         </textPath>
       </text>
       <text
