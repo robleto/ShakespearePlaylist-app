@@ -67,7 +67,7 @@ export function DesktopBook() {
   const go = (loc: Location) => router.push(locationHref(loc))
 
   return (
-    <div className="desktop-book" aria-label="Playbook">
+    <div className="desktop-book" aria-label="Passport">
       <div className={`book ${closed ? 'is-closed' : 'is-open'}`}>
         <div className="book-case" aria-hidden />
 

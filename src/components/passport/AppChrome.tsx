@@ -21,7 +21,7 @@ export function AppChrome() {
   return (
     <>
       <nav
-        aria-label="Playbook"
+        aria-label="Passport"
         style={{
           position: 'fixed',
           left: 0,

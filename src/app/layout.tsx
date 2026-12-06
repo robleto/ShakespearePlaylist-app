@@ -37,7 +37,7 @@ const plexMono = IBM_Plex_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Shakespeare Playbook',
+  title: 'Shakespeare Productions',
   description:
     'A passport for live Shakespeare. Thirty-nine plays, stamped on the page when the show is seen.',
 }

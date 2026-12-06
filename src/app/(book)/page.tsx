@@ -46,7 +46,7 @@ export default function CoverPage() {
         <h1 className="play-title" style={{ fontSize: 46, lineHeight: 0.9, margin: 0 }}>
           Shakespeare
           <br />
-          <span style={{ fontStyle: 'italic', fontWeight: 400 }}>Playbook</span>
+          <span style={{ fontStyle: 'italic', fontWeight: 400 }}>Productions</span>
         </h1>
         <div className="play-sub" style={{ fontSize: 13, marginTop: 6, padding: '0 12px' }}>
           An Inventory of Productions Attended Live

@@ -5,7 +5,7 @@ import { allProductions } from '@/lib/productions'
 import { PLAYS, getPlay } from '@/lib/plays'
 import { ProductionRow } from '@/components/showings/ProductionRow'
 
-export const metadata: Metadata = { title: 'Showings · Shakespeare Playbook' }
+export const metadata: Metadata = { title: 'Showings · Shakespeare Productions' }
 export const dynamic = 'force-dynamic' // "now playing" depends on today's date
 
 type View = 'what' | 'where'
@@ -61,7 +61,9 @@ function Groups({
               <ProductionRow
                 key={`${p.playId}-${p.venue}-${i}`}
                 production={p}
-                lead={view === 'what' ? p.productionCompany : getPlay(p.playId)?.title ?? p.playId}
+                lead={
+                  view === 'what' ? p.productionCompany : (getPlay(p.playId)?.title ?? p.playId)
+                }
                 sub={
                   view === 'what' ? `${p.venue} · ${p.city}` : `${p.productionCompany} · ${p.venue}`
                 }

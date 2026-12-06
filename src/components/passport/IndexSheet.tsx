@@ -105,7 +105,7 @@ export function IndexSheet({
         >
           <div>
             <div className="mono-tiny" style={{ fontSize: 8 }}>
-              SHAKESPEARE PLAYBOOK · {String(attestedTotal).padStart(2, '0')}/{PLAYS.length}{' '}
+              SHAKESPEARE PRODUCTIONS · {String(attestedTotal).padStart(2, '0')}/{PLAYS.length}{' '}
               ATTESTED
             </div>
             <div className="play-title" style={{ fontSize: 22, marginTop: 2, lineHeight: 1 }}>

@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Shakespeare Playbook — page styles
+/* Shakespeare Productions — page styles
  * Ported from the design handoff (styles.css). Production-quality CSS;
  * keep this file aligned with the handoff source of truth. Only
  * adaptation: font-family declarations use our next/font CSS variables.
@@ -916,7 +916,7 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* Cinzel has no italic; set "Playbook" apart by weight instead */
+/* Cinzel has no italic; set "Productions" apart by weight instead */
 .top-nav-mark em {
   font-style: normal;
   font-weight: 400;
@@ -944,15 +944,18 @@ body {
   color: #ece6da;
   border-bottom-color: var(--vermilion);
 }
-/* Phones: the Cinzel mark is wide; tighten it so the bar never
- * overflows the viewport (an overflowing page pans under a swipe). */
-@media (max-width: 420px) {
+/* Phones: the Cinzel mark is wide, so it takes whatever the links
+ * leave: its size follows the viewport (≈14.3px of mark per px of type,
+ * ~168px for padding, gap and links) and the bar never overflows (an
+ * overflowing page pans under a swipe). */
+@media (max-width: 600px) {
   .top-nav {
     gap: 12px;
     padding: 0 12px;
   }
   .top-nav-mark {
     font-size: 14px;
+    font-size: clamp(12px, calc((100vw - 168px) / 14.3), 17px);
     letter-spacing: 0.02em;
   }
   .top-nav-links {
@@ -960,6 +963,21 @@ body {
   }
   .top-nav-links a {
     letter-spacing: 0.14em;
+  }
+}
+/* the narrowest phones: tighter links give the name its room */
+@media (max-width: 374px) {
+  .top-nav {
+    gap: 10px;
+  }
+  .top-nav-links {
+    gap: 10px;
+  }
+  .top-nav-links a {
+    letter-spacing: 0.06em;
+  }
+  .top-nav-mark {
+    font-size: clamp(11px, calc((100vw - 154px) / 14.3), 14px);
   }
 }
 

@@ -12,7 +12,7 @@ export function TopNav() {
   return (
     <header className="top-nav">
       <Link href="/" className="top-nav-mark">
-        Shakespeare <em>Playbook</em>
+        Shakespeare <em>Productions</em>
       </Link>
       <nav aria-label="Site" className="top-nav-links">
         <Link href="/" aria-current={!onShowings ? 'page' : undefined}>

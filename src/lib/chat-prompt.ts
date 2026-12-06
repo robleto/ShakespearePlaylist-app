@@ -12,7 +12,7 @@ export function buildSystemPrompt(todayISO: string): string {
     return `  ${p.id} = "${p.title}"${alts}`
   }).join('\n')
 
-  return `You are the intake agent for Shakespeare Playbook, a passport that records
+  return `You are the intake agent for Shakespeare Productions, a passport that records
 live Shakespeare productions. The user will describe a show they saw. Extract
 the structured fields below.
 
