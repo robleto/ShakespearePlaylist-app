@@ -110,12 +110,30 @@
   color: transparent;
 }
 .book-cover-nation {
-  font-family: var(--font-display), serif;
+  font-family: var(--font-title), var(--font-display), serif;
   font-weight: 500;
   font-size: 30px;
+  font-size: 10.5cqi; /* runs ~94% of the cover's text width */
   line-height: 1.12;
   letter-spacing: 0.16em;
+  padding-left: 0.16em; /* balance the trailing letter-space */
   text-transform: uppercase;
+}
+.book-cover-nation-sub {
+  font-family: var(--font-display), serif;
+  font-style: italic;
+  font-size: 20px;
+  font-size: max(16px, 6.2cqi);
+  margin-bottom: 0.3em;
+  color: var(--foil);
+  opacity: 0.9;
+}
+/* The lettering blocks span the cover's text width and act as size
+ * containers, so the foil lettering scales with the cover (cqi). */
+.book-cover-head,
+.book-cover-doc {
+  align-self: stretch;
+  container-type: inline-size;
 }
 .book-cover-seal {
   filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35));
@@ -157,9 +175,10 @@
   opacity: 0.85;
 }
 .book-cover-word {
-  font-family: var(--font-display), serif;
+  font-family: var(--font-title), var(--font-display), serif;
   font-weight: 500;
   font-size: 34px;
+  font-size: 11.6cqi; /* runs ~94% of the cover's text width */
   letter-spacing: 0.34em;
   text-transform: uppercase;
   padding-left: 0.34em;
@@ -167,8 +186,9 @@
 .book-cover-sub {
   font-family: var(--font-display), serif;
   font-style: italic;
-  font-size: 16px;
-  margin-top: 4px;
+  font-size: 14px;
+  font-size: max(12.5px, 4.4cqi);
+  margin-top: 0.35em;
   color: var(--foil);
   opacity: 0.85;
 }
@@ -224,11 +244,19 @@
 .mobile-book .book-cover {
   padding: 60px 28px 44px;
 }
-.mobile-book .book-cover-nation {
-  font-size: 26px;
-}
-.mobile-book .book-cover-word {
-  font-size: 30px;
+/* SE-class phones: a smaller seal and tighter margins keep the
+ * "Tap to open" hint on the cover. */
+@media (max-width: 599px) and (max-height: 620px) {
+  .mobile-book .book-cover {
+    padding: 34px 24px 26px;
+  }
+  .mobile-book .book-cover-seal svg {
+    width: 128px;
+    height: 128px;
+  }
+  .mobile-book .book-cover-mid {
+    gap: 18px;
+  }
 }
 
 /* ── phone leaf layout: the notable lines always keep a share ──

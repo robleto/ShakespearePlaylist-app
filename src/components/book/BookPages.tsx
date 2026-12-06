@@ -53,10 +53,9 @@ function CoverProgress() {
 export function CoverFace({ hint }: { hint?: string }) {
   return (
     <div className="book-cover">
-      <div className="book-cover-nation">
-        Shakespeare
-        <br />
-        Playbook
+      <div className="book-cover-head">
+        <div className="book-cover-nation-sub">Productions of</div>
+        <div className="book-cover-nation">Shakespeare</div>
       </div>
       <div className="book-cover-mid">
         <div className="book-cover-seal">
@@ -66,7 +65,7 @@ export function CoverFace({ hint }: { hint?: string }) {
       </div>
       <div className="book-cover-doc">
         <div className="book-cover-word">Passport</div>
-        <div className="book-cover-sub">of Viewing</div>
+        <div className="book-cover-sub">Experience Stamps</div>
         {hint && <div className="book-cover-hint">{hint}</div>}
       </div>
     </div>
