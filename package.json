@@ -4,20 +4,25 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "next lint",
     "format": "prettier --write .",
     "test": "vitest",
     "discovery:scan": "tsx scripts/discovery/scan.ts",
     "discovery:publish": "tsx scripts/discovery/publish.ts",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:import-seed": "tsx scripts/import-seed.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.30.1",
+    "@neon/auth": "^0.8.2",
     "@prisma/client": "^5.7.0",
     "clsx": "^2.0.0",
     "date-fns": "^2.30.0",
+    "jose": "^6.3.0",
     "next": "14.0.4",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
@@ -52,5 +57,13 @@
       "prettier --write"
     ]
   },
-  "packageManager": "pnpm@10.18.3"
+  "packageManager": "pnpm@10.18.3",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "esbuild"
+    ]
+  }
 }

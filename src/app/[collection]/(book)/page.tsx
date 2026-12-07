@@ -3,7 +3,6 @@ import { Fragment } from 'react'
 import { notFound } from 'next/navigation'
 import { getCollection } from '@/collections'
 import { itemsOf } from '@/engine/items'
-import { HOLDER } from '@/lib/holder'
 import { itemHref } from '@/lib/navigation'
 import { ProgressBadge } from '@/components/passport/ProgressBadge'
 
@@ -100,45 +99,6 @@ export default function CoverPage({ params }: { params: { collection: string } }
           }}
         >
           <Lines lines={routeCover.rule} />
-        </div>
-      </div>
-
-      {/* holder block */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'baseline',
-          gap: 10,
-          padding: '10px 0',
-          borderTop: '1px solid var(--ink)',
-          borderBottom: '1px solid var(--ink)',
-        }}
-      >
-        <div style={{ minWidth: 0 }}>
-          <div className="mono-tiny" style={{ fontSize: 7 }}>
-            HOLDER
-          </div>
-          <div
-            className="play-title"
-            style={{
-              fontSize: 18,
-              margin: '2px 0 0',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-            }}
-          >
-            {HOLDER.name}
-          </div>
-        </div>
-        <div style={{ textAlign: 'right', minWidth: 0 }}>
-          <div className="mono-tiny" style={{ fontSize: 7 }}>
-            ISSUED
-          </div>
-          <div className="f-mono" style={{ fontSize: 11, marginTop: 2 }}>
-            {HOLDER.issued}
-          </div>
         </div>
       </div>
 

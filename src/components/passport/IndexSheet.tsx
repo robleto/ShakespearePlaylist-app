@@ -6,6 +6,7 @@ import { useCollection } from '@/collections/context'
 import { itemsOf } from '@/engine/items'
 import { itemHref } from '@/lib/navigation'
 import { usePlaybook } from '@/hooks/usePlaybook'
+import { useAccount } from '@/components/account/AccountProvider'
 
 export function IndexSheet({
   open,
@@ -233,7 +234,7 @@ export function IndexSheet({
           }}
         >
           <span>{vocab.indexFooter}</span>
-          <span style={{ color: 'var(--vermilion)' }}>★ HOLDER PROPERTY ★</span>
+          <HolderLink />
         </footer>
       </div>
 
@@ -250,5 +251,33 @@ export function IndexSheet({
         }
       `}</style>
     </div>
+  )
+}
+
+/* The account entry on phones, where the top nav has no room for it. */
+function HolderLink() {
+  const { status, user, openAccount } = useAccount()
+  const label = '★ HOLDER PROPERTY ★'
+  if (status !== 'signed-in' && status !== 'signed-out') {
+    return <span style={{ color: 'var(--vermilion)' }}>{label}</span>
+  }
+  return (
+    <button
+      type="button"
+      onClick={openAccount}
+      className="mono-tiny"
+      style={{
+        background: 'none',
+        border: 'none',
+        padding: 0,
+        fontSize: 'inherit',
+        color: 'var(--vermilion)',
+        cursor: 'pointer',
+        textDecoration: 'underline',
+        textUnderlineOffset: 2,
+      }}
+    >
+      {status === 'signed-in' ? `★ ${user?.name || 'HOLDER'} · ACCOUNT ★` : '★ SIGN IN TO KEEP ★'}
+    </button>
   )
 }

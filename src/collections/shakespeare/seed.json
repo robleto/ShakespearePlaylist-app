@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "purpose": "Stand-in viewings so the passport has stamps to show before accounts exist. Loaded into the browser's playbook once per `version`; bump `version` after editing to merge new entries in. Replaced by per-user rows in Postgres when login ships.",
+    "purpose": "The site owner's own viewings. Load them into their account with `pnpm db:import-seed -- --email <address>`; re-running skips stamps already there. Browsers no longer load this file, and drop any stamp whose id starts with seed-.",
     "entryShape": "Stamp without createdAt/source (see src/types/stamp.ts). `id` must be unique and stable. `date` is YYYY, YYYY-MM or YYYY-MM-DD. `itemId` must match an id in items.json. `fields` keys come from the collection’s visit.fields."
   },
   "version": "2026-12-05",

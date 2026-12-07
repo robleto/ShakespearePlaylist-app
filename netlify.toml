@@ -9,6 +9,11 @@
 #   ANTHROPIC_API_KEY — needed for /api/chat (intake). Without it, the
 #   endpoint returns 503 "Chat is not configured on this server" and the
 #   rest of the app still works.
+# Optional, for accounts (see .env.example): DATABASE_URL,
+#   DATABASE_URL_UNPOOLED, NEON_AUTH_BASE_URL, NEON_AUTH_COOKIE_SECRET.
+#   Without them the passport is stored only in the browser. Run
+#   `pnpm db:migrate` against the database before the first deploy that
+#   sets them, and add each production domain as a Neon Auth trusted domain.
 
 [build]
   command = "pnpm build"

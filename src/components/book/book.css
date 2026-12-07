@@ -103,6 +103,22 @@
 }
 /* gold-foil type: a soft highlight across the letterforms */
 .book-cover-nation,
+.cover-holder {
+  margin-top: 6px;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--foil);
+  opacity: 0.85;
+}
+.cover-holder.unclaimed {
+  opacity: 0.5;
+}
 .book-cover-word {
   background: linear-gradient(170deg, #e6cf98 0%, #b8955a 45%, #dcc082 70%, #a9864d 100%);
   -webkit-background-clip: text;

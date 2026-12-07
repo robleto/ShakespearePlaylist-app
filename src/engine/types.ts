@@ -167,8 +167,6 @@ export type Collection = {
   }
 
   items: Item[]
-  /** Stand-in stamps merged in once per version, until accounts exist. */
-  seed?: unknown
 
   /** Where to see what next. Omit and the Showings page and links go away. */
   showings?: {

@@ -11,6 +11,7 @@ const base: Stamp = {
   date: '2024-03-14',
   fields: { productionCompany: 'Royal Shakespeare Co.', venue: 'Barbican', city: 'London' },
   createdAt: '2024-03-15T10:00:00.000Z',
+  updatedAt: '2024-03-15T10:00:00.000Z',
   source: 'manual',
 }
 
@@ -91,6 +92,7 @@ describe('stamps render helpers', () => {
         date: '',
         fields: {},
         createdAt: '2024-03-15T10:00:00.000Z',
+        updatedAt: '2024-03-15T10:00:00.000Z',
         source: 'manual',
       }
       expect(deriveMode([empty])).toBe('nodata')
@@ -107,6 +109,7 @@ describe('stamps render helpers', () => {
         date: '2023',
         fields: {},
         createdAt: '2024-03-15T10:00:00.000Z',
+        updatedAt: '2024-03-15T10:00:00.000Z',
         source: 'manual',
       }
       expect(deriveMode([yearOnly])).toBe('stamped')

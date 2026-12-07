@@ -1,6 +1,5 @@
 import type { Collection, Item, VisitFields } from '@/engine/types'
 import items from './items.json'
-import seed from './seed.json'
 import { Seal } from './Seal'
 
 /*
@@ -187,7 +186,6 @@ export const shakespeare: Collection = {
   },
 
   items: items as Item[],
-  seed,
 
   showings: {
     title: 'Showings',

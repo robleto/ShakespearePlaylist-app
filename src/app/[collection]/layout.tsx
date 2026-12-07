@@ -9,6 +9,8 @@ import { TopNav } from '@/components/TopNav'
 import { COLLECTION_IDS, getCollection } from '@/collections'
 import type { CollectionId } from '@/collections/hosts'
 import { CollectionProvider } from '@/collections/context'
+import { AccountProvider } from '@/components/account/AccountProvider'
+import { authEnabled } from '@/lib/auth/enabled'
 import GoogleAnalytics from '../GoogleAnalytics'
 
 /*
@@ -89,9 +91,11 @@ export default function RootLayout({ children, params }: Params & { children: Re
       <body>
         <GoogleAnalytics />
         <CollectionProvider id={c.id as CollectionId}>
-          <StampDefs />
-          <TopNav />
-          {children}
+          <AccountProvider enabled={authEnabled()}>
+            <StampDefs />
+            <TopNav />
+            {children}
+          </AccountProvider>
         </CollectionProvider>
       </body>
     </html>

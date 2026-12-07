@@ -4,7 +4,7 @@ A digital passport for tracking live Shakespeare productions. Thirty-nine plays,
 
 ## Status
 
-**v1, in progress.** Single-user, single-device, localStorage-backed (storage schema v2; v1 saves upgrade on load). No accounts, no sync, no analytics.
+**In progress.** Stamps are saved in the browser first (storage schema v3; older saves upgrade on load). Accounts are optional: with Neon configured, signing in saves the passport to Postgres and keeps devices in sync. See [Accounts](#accounts).
 
 ## Form factor
 
@@ -12,7 +12,6 @@ A digital passport for tracking live Shakespeare productions. Thirty-nine plays,
 
 ## Intentions, down the road
 
-- **v2** — accounts, multi-device sync. The dormant `prisma/schema.prisma` becomes the live data model. The localStorage-only assumption ends.
 - **Step 4c** — resurrect the scraper pipeline from git history (`ShakesFind` adapters, normalization, review queue) and feed it into `data/productions.source.json` via the existing `discovery:publish` boundary.
 - **Apple App Store** — long-term distribution target. This Next.js codebase is the proving ground for visual system, voice, and interaction model. An App Store version (likely React Native or native Swift) will inherit the design and ship as a phone-first app.
 
@@ -21,7 +20,7 @@ A digital passport for tracking live Shakespeare productions. Thirty-nine plays,
 - Next.js 14 (App Router) · React 18 · TypeScript
 - Tailwind CSS for layout utilities; design tokens + component classes in `src/app/globals.css`
 - `next/font/google` for EB Garamond, IBM Plex Sans, IBM Plex Mono
-- Prisma schema is in the repo (`prisma/schema.prisma`) and shapes the v2 data model — currently dormant; v1 stores stamps in `localStorage`
+- Neon Auth (managed Better Auth, `@neon/auth`) for sign-in; Neon Postgres via Prisma for saved passports
 - Anthropic SDK for the AI chat input (Step 3)
 
 ## Local development
@@ -56,6 +55,8 @@ src/
     [collection]/     Root layout (fonts, theme, metadata), cover,
                       /<itemSegment>/[id], /showings
     api/chat/         Intake endpoint (the client sends its collection id)
+    api/auth/         Same-origin proxy to Neon Auth
+    api/passport/sync Push changed stamps, pull the account's (src/lib/sync.ts)
   engine/
     types.ts          Item, Collection — the contract a pack fills in
     items.ts          Book-order lookups over a collection
@@ -64,21 +65,22 @@ src/
     index.ts          Registry: id → Collection
     context.tsx       useCollection() for client components
     collection.test.ts  Shape checks every pack must pass
-    shakespeare/      The 39 plays (seed.json: stand-in stamps until accounts)
+    shakespeare/      The 39 plays (seed.json: the owner's viewings, see Accounts)
     ballparks/        The 30 MLB parks, plus theme.css
       collection.ts   Vocabulary, cover, categories, spec rows, MRZ, visit fields, intake hints
       items.json      The items
       Seal.tsx        Cover emblem
-  components/         Book, passport, and showings UI (domain-free)
+  components/         Book, passport, account and showings UI (domain-free)
   hooks/              usePlaybook (stamps store, one per collection), page turns
-  lib/                Stamps, storage, navigation, intake prompt/schema
+  lib/                Stamps, storage, sync, auth, navigation, intake prompt/schema
 prisma/
-  schema.prisma       v2 schema, dormant in v1 (rewritten when accounts ship)
+  schema.prisma       Passport and Stamp (users live in Neon Auth)
+  migrations/         Applied with `pnpm db:migrate`
 public/
   brand/<id>/         Favicons per collection
   plates/             SVG/PNG illustration plates per item
   productions.json    Shakespeare showings (see scripts/discovery)
-scripts/              Discovery pipeline
+scripts/              Discovery pipeline; import-seed.ts
 ```
 
 ### Adding a collection
@@ -100,6 +102,38 @@ Shakespeare; opponent, score, seats for a ballpark), and `visit.face` /
 `visit.ledger` decide how a stamp reads on the page. The manual form, the AI
 intake prompt and its review form are all built from that list. Each
 collection keeps its stamps under its own `storageKey`.
+
+## Accounts
+
+Stamping never needs an account: the passport is written to `localStorage`
+first. Signing in links that passport to the account and uploads what was
+stamped while signed out; from then on each change syncs in the background
+(after an edit, when the tab regains focus, when the network returns).
+Conflicts resolve per stamp, latest edit wins; deletes travel as tombstones.
+Signing out clears the browser's copy.
+
+Sign-in lives in the top nav on wider screens and in the Index sheet's
+footer on phones (the nav has no room there); the cover shows the holder.
+The session cookie belongs to the host, so each collection's domain is
+signed into separately, with the same account.
+
+Setup, once per Neon project (accounts stay off until all four env vars in
+`.env.example` are set):
+
+```bash
+neon neon-auth enable                 # managed Better Auth on the branch
+neon neon-auth status                 # → NEON_AUTH_BASE_URL
+neon connection-string --pooled       # → DATABASE_URL
+neon connection-string                # → DATABASE_URL_UNPOOLED
+openssl rand -base64 32               # → NEON_AUTH_COOKIE_SECRET
+pnpm db:migrate                       # create passports and stamps
+neon neon-auth domain add https://your-domain.example   # each production host
+```
+
+Localhost ports are trusted by default. Before accounts, `seed.json` put the
+site owner's Shakespeare viewings into every browser; browsers now drop those
+`seed-…` stamps, and `pnpm db:import-seed -- --email <address>` loads them
+into the owner's account (sign up on the site first).
 
 ## Build sequence
 

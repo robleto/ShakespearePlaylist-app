@@ -8,6 +8,7 @@ import type { Collection } from '@/engine/types'
 import { useCollection } from '@/collections/context'
 import { itemsOf } from '@/engine/items'
 import { usePlaybook } from '@/hooks/usePlaybook'
+import { useAccount } from '@/components/account/AccountProvider'
 import { useStampLanding } from '@/hooks/useStampLanding'
 import { deriveMode, formatStampDate, statusLine } from '@/lib/stamps'
 import { AnnotQuotes } from '@/components/passport/AnnotQuotes'
@@ -40,6 +41,21 @@ function CoverProgress() {
       <div className="cover-count">
         {pad(count)} of {ordered.length} attested
       </div>
+      <CoverHolder />
+    </div>
+  )
+}
+
+/* Whose passport this is, foil-stamped under the count. Display only:
+ * a tap anywhere on the cover opens the book; the account lives in the
+ * Index sheet and the top nav. */
+function CoverHolder() {
+  const { status } = useAccount()
+  const { account } = usePlaybook()
+  if (status === 'off' || status === 'loading') return null
+  return (
+    <div className={`cover-holder${account ? '' : ' unclaimed'}`}>
+      {account ? `Holder · ${account.holderName}` : 'Unclaimed'}
     </div>
   )
 }
