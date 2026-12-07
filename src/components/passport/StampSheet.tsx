@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Stamp, StampDraft } from '@/types/stamp'
+import type { VisitFields } from '@/engine/types'
+import { cleanFields } from '@/lib/playbook-storage'
 import { usePlaybook } from '@/hooks/usePlaybook'
 import { collection } from '@/collections'
 
@@ -11,14 +13,11 @@ type Mode = { kind: 'new'; itemId: string } | { kind: 'edit'; stamp: Stamp } | n
 export function StampSheet({ mode, onClose }: { mode: Mode; onClose: () => void }) {
   const { addStamp, updateStamp, deleteStamp } = usePlaybook()
   const editing = mode?.kind === 'edit' ? mode.stamp : null
-  const itemId = mode?.kind === 'new' ? mode.itemId : (editing?.playId ?? '')
+  const itemId = mode?.kind === 'new' ? mode.itemId : (editing?.itemId ?? '')
+  const { fields: visitFields, notesPlaceholder } = collection.visit
 
   const [date, setDate] = useState(editing?.date ?? today())
-  const [productionCompany, setCompany] = useState(editing?.productionCompany ?? '')
-  const [venue, setVenue] = useState(editing?.venue ?? '')
-  const [city, setCity] = useState(editing?.city ?? '')
-  const [director, setDirector] = useState(editing?.director ?? '')
-  const [leadActor, setLeadActor] = useState(editing?.leadActor ?? '')
+  const [fields, setFields] = useState<VisitFields>(editing?.fields ?? {})
   const [notes, setNotes] = useState(editing?.notes ?? '')
   const [error, setError] = useState<string | null>(null)
 
@@ -28,19 +27,11 @@ export function StampSheet({ mode, onClose }: { mode: Mode; onClose: () => void 
     if (mode.kind === 'edit') {
       const s = mode.stamp
       setDate(s.date)
-      setCompany(s.productionCompany)
-      setVenue(s.venue)
-      setCity(s.city)
-      setDirector(s.director ?? '')
-      setLeadActor(s.leadActor ?? '')
+      setFields(s.fields)
       setNotes(s.notes ?? '')
     } else {
       setDate(today())
-      setCompany('')
-      setVenue('')
-      setCity('')
-      setDirector('')
-      setLeadActor('')
+      setFields({})
       setNotes('')
     }
     setError(null)
@@ -72,13 +63,9 @@ export function StampSheet({ mode, onClose }: { mode: Mode; onClose: () => void 
       return
     }
     const draft: StampDraft = {
-      playId: itemId,
+      itemId,
       date: dateTrim,
-      productionCompany: productionCompany.trim(),
-      venue: venue.trim(),
-      city: city.trim(),
-      director: director.trim() || undefined,
-      leadActor: leadActor.trim() || undefined,
+      fields: cleanFields(fields),
       notes: notes.trim() || undefined,
       source: 'manual',
     }
@@ -199,62 +186,24 @@ export function StampSheet({ mode, onClose }: { mode: Mode; onClose: () => void 
           />
         </Field>
 
-        <Field label="Production company">
-          <input
-            type="text"
-            value={productionCompany}
-            onChange={(e) => setCompany(e.target.value)}
-            placeholder="Royal Shakespeare Co."
-            style={inputStyle}
-          />
-        </Field>
-
-        <Field label="Venue">
-          <input
-            type="text"
-            value={venue}
-            onChange={(e) => setVenue(e.target.value)}
-            placeholder="Barbican"
-            style={inputStyle}
-          />
-        </Field>
-
-        <Field label="City">
-          <input
-            type="text"
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-            placeholder="London"
-            style={inputStyle}
-          />
-        </Field>
-
-        <Field label="Director">
-          <input
-            type="text"
-            value={director}
-            onChange={(e) => setDirector(e.target.value)}
-            placeholder="Robert Icke"
-            style={inputStyle}
-          />
-        </Field>
-
-        <Field label="Lead actor">
-          <input
-            type="text"
-            value={leadActor}
-            onChange={(e) => setLeadActor(e.target.value)}
-            placeholder="Adjoa Andoh"
-            style={inputStyle}
-          />
-        </Field>
+        {visitFields.map((f) => (
+          <Field key={f.key} label={f.label}>
+            <input
+              type="text"
+              value={fields[f.key] ?? ''}
+              onChange={(e) => setFields((prev) => ({ ...prev, [f.key]: e.target.value }))}
+              placeholder={f.placeholder}
+              style={inputStyle}
+            />
+          </Field>
+        ))}
 
         <Field label="Notes">
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
-            placeholder="Standing, gallery, or any detail worth keeping."
+            placeholder={notesPlaceholder}
             style={{ ...inputStyle, resize: 'vertical', minHeight: 70 }}
           />
         </Field>

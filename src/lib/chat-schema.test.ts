@@ -31,20 +31,17 @@ describe('parseAIResponse', () => {
   it('accepts a valid extracted shape', () => {
     const text = JSON.stringify({
       kind: 'extracted',
-      playId: 'hamlet',
+      itemId: 'hamlet',
       date: '2024-03-14',
-      productionCompany: 'RSC',
-      venue: 'Barbican',
-      city: 'London',
-      director: null,
-      leadActor: null,
+      fields: { productionCompany: 'RSC', venue: 'Barbican', city: 'London', director: null },
       notes: null,
       confidence: 'high',
     })
     const out = parseAIResponse(text)
     expect(out.kind).toBe('extracted')
     if (out.kind === 'extracted') {
-      expect(out.playId).toBe('hamlet')
+      expect(out.itemId).toBe('hamlet')
+      expect(out.fields?.venue).toBe('Barbican')
       expect(out.confidence).toBe('high')
     }
   })
@@ -52,7 +49,7 @@ describe('parseAIResponse', () => {
   it('defaults confidence to "high" when omitted', () => {
     const text = JSON.stringify({
       kind: 'extracted',
-      playId: 'macbeth',
+      itemId: 'macbeth',
     })
     const out = parseAIResponse(text)
     if (out.kind === 'extracted') expect(out.confidence).toBe('high')
@@ -72,17 +69,17 @@ describe('parseAIResponse', () => {
   })
 
   it('rejects unknown kind', () => {
-    expect(() => parseAIResponse(JSON.stringify({ kind: 'maybe', playId: 'hamlet' }))).toThrow()
+    expect(() => parseAIResponse(JSON.stringify({ kind: 'maybe', itemId: 'hamlet' }))).toThrow()
   })
 
-  it('rejects extracted without playId', () => {
+  it('rejects extracted without itemId', () => {
     expect(() => parseAIResponse(JSON.stringify({ kind: 'extracted' }))).toThrow()
   })
 
   it('rejects malformed date format', () => {
     expect(() =>
       parseAIResponse(
-        JSON.stringify({ kind: 'extracted', playId: 'hamlet', date: 'March 14, 2024' })
+        JSON.stringify({ kind: 'extracted', itemId: 'hamlet', date: 'March 14, 2024' })
       )
     ).toThrow()
   })

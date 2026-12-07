@@ -33,6 +33,20 @@ export type Item = {
   attrs: Record<string, AttrValue>
 }
 
+/** A collection-specific detail recorded on a stamp (company, opponent…). */
+export type VisitField = {
+  key: string
+  label: string
+  placeholder?: string
+  /** What the intake model should put here, e.g. "<building/space>". */
+  hint: string
+  /** The intake review won't stamp without it. The manual form never requires. */
+  requiredOnIntake?: boolean
+}
+
+/** A stamp's collection-specific details, keyed by VisitField.key. */
+export type VisitFields = Record<string, string>
+
 export type Category = {
   key: string
   /** Singular, as printed in a spec row: "Tragedy". */
@@ -98,6 +112,18 @@ export type Collection = {
     indexKicker: string
     /** Index sheet footer: "FIRST FOLIO ED. · XXXIX PLAYS". */
     indexFooter: string
+  }
+
+  /** What a stamp records beyond date and notes, and how it reads. */
+  visit: {
+    fields: VisitField[]
+    notesPlaceholder: string
+    /** Printed on the passport stamp: arc headline and locale line. */
+    face: (f: VisitFields) => { place: string; locale: string }
+    /** A register ledger row: bold lead, then a meta line. */
+    ledger: (f: VisitFields) => { lead: string; meta: string }
+    /** Ledger lead when nothing was recorded: "Company unrecorded". */
+    leadFallback: string
   }
 
   /** Book order of index groups. */

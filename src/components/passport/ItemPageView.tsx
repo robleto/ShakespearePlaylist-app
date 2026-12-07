@@ -20,8 +20,8 @@ import { StampCluster } from '@/components/book/StampCluster'
 type SheetMode = { kind: 'new'; itemId: string } | { kind: 'edit'; stamp: Stamp } | null
 
 export function ItemPageView({ item }: { item: Item }) {
-  const { stampsForPlay } = usePlaybook()
-  const stamps = stampsForPlay(item.id)
+  const { stampsForItem } = usePlaybook()
+  const stamps = stampsForItem(item.id)
   const mode = deriveMode(stamps)
   const [sheetMode, setSheetMode] = useState<SheetMode>(null)
 
@@ -76,7 +76,7 @@ export function ItemPageView({ item }: { item: Item }) {
           {mode === 'unstamped' ? (
             <>
               <ItemPlate item={item} />
-              <StampOverlay mode={mode} stamps={[]} onEdit={openEdit} landingId={landingId} />
+              <StampOverlay />
             </>
           ) : (
             <StampCluster

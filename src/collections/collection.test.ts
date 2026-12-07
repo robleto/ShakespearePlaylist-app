@@ -29,6 +29,17 @@ describe.each(COLLECTIONS)('collection $id', (c) => {
     }
   })
 
+  it('declares unique visit field keys, and seeds use only those', () => {
+    const keys = c.visit.fields.map((f) => f.key)
+    expect(new Set(keys).size).toBe(keys.length)
+    const seed = c.seed as { viewings?: { itemId: string; fields: object }[] } | undefined
+    const ids = new Set(c.items.map((i) => i.id))
+    for (const v of seed?.viewings ?? []) {
+      expect(ids.has(v.itemId), v.itemId).toBe(true)
+      for (const k of Object.keys(v.fields)) expect(keys, `${v.itemId} · ${k}`).toContain(k)
+    }
+  })
+
   it('renders every spec row and MRZ code for every item', () => {
     for (const item of c.items) {
       for (const row of c.spec) {

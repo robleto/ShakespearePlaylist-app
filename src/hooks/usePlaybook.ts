@@ -11,7 +11,7 @@ import {
   deleteStamp as deleteStampPure,
   emptyState,
   readState,
-  stampsForPlay as stampsForPlayPure,
+  stampsForItem as stampsForItemPure,
   updateStamp as updateStampPure,
   writeState,
 } from '@/lib/playbook-storage'
@@ -34,15 +34,17 @@ function emit() {
 function load() {
   if (typeof window === 'undefined') return
   if (hydrated) return
+  let raw: string | null = null
   try {
-    snapshot = readState(localStorage.getItem(collection.storageKey))
+    raw = localStorage.getItem(collection.storageKey)
+    snapshot = readState(raw)
   } catch {
     snapshot = emptyState()
   }
-  const seeded = collection.seed ? applySeed(snapshot, collection.seed as SeedFile) : snapshot
-  if (seeded !== snapshot) {
-    snapshot = seeded
-    persist()
+  if (collection.seed) snapshot = applySeed(snapshot, collection.seed as SeedFile)
+  // Write back when seeding or a schema upgrade changed what's stored.
+  if (raw !== null || snapshot.stamps.length) {
+    if (writeState(snapshot) !== raw) persist()
   }
   hydrated = true
   emit()
@@ -117,14 +119,14 @@ export function usePlaybook() {
     emit()
   }, [])
 
-  const stampsForPlay = useCallback((playId: string) => stampsForPlayPure(state, playId), [state])
+  const stampsForItem = useCallback((itemId: string) => stampsForItemPure(state, itemId), [state])
 
   return {
     /** All persisted stamps. Empty during SSR and the initial client render. */
     stamps: state.stamps,
     /** True after the first load from localStorage. */
     hydrated,
-    stampsForPlay,
+    stampsForItem,
     addStamp,
     updateStamp,
     deleteStamp,

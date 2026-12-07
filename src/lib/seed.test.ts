@@ -8,19 +8,15 @@ const seed: SeedFile = {
   viewings: [
     {
       id: 'seed-a',
-      playId: 'hamlet',
+      itemId: 'hamlet',
       date: '2019-08',
-      productionCompany: 'A',
-      venue: 'V',
-      city: 'C',
+      fields: { productionCompany: 'A', venue: 'V', city: 'C' },
     },
     {
       id: 'seed-b',
-      playId: 'macbeth',
+      itemId: 'macbeth',
       date: '2015',
-      productionCompany: 'B',
-      venue: 'V',
-      city: 'C',
+      fields: { productionCompany: 'B', venue: 'V', city: 'C' },
     },
   ],
 }
@@ -51,7 +47,7 @@ describe('applySeed', () => {
   it('the shakespeare seed.json is well formed', () => {
     const ids = new Set<string>()
     for (const v of seedJson.viewings) {
-      expect(getItem(v.playId), v.playId).toBeDefined()
+      expect(getItem(v.itemId), v.itemId).toBeDefined()
       expect(v.date).toMatch(/^\d{4}(-\d{2}(-\d{2})?)?$/)
       expect(ids.has(v.id), v.id).toBe(false)
       ids.add(v.id)

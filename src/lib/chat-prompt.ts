@@ -15,6 +15,9 @@ export function buildSystemPrompt(todayISO: string): string {
     return `  ${p.id} = "${p.title}"${alts}`
   }).join('\n')
   const aliasHints = intake.aliasHints.join(', ')
+  const fieldLines = collection.visit.fields
+    .map((f) => `    "${f.key}": "${f.hint}" or null`)
+    .join(',\n')
 
   return `You are the intake agent for ${intake.product}. The user will describe ${intake.subject} they saw. Extract
 the structured fields below.
@@ -31,13 +34,11 @@ The JSON must be one of these two shapes:
 EXTRACTED — when you can identify the ${vocab.item} with confidence:
 {
   "kind": "extracted",
-  "playId": "<one of the ${n} ids below>",
+  "itemId": "<one of the ${n} ids below>",
   "date": "YYYY-MM-DD" | "YYYY-MM" | "YYYY" or null,
-  "productionCompany": "<name>" or null,
-  "venue": "<building/space>" or null,
-  "city": "<city name>" or null,
-  "director": "<name>" or null,
-  "leadActor": "<name>" or null,
+  "fields": {
+${fieldLines}
+  },
   "notes": "<anything else worth keeping>" or null,
   "confidence": "high" | "low"
 }
@@ -50,7 +51,7 @@ CLARIFY — when the ${vocab.item} is ambiguous (e.g. ${intake.ambiguousExample}
 }
 
 Rules:
-- playId must be exactly one of the ${n} ids listed below — never invent.
+- itemId must be exactly one of the ${n} ids listed below — never invent.
 - Recognize alt titles and shorthand: ${aliasHints}.
 - If the user is vague about a field (date, venue, etc.), set it to null.
   Never fabricate. The user can fill it in afterwards.
@@ -61,7 +62,7 @@ Rules:
 - If the user names a ${vocab.item} that isn't in this collection, return:
   { "kind": "clarify", "question": "<${intake.outsideQuestion}>" }
 
-The ${n} valid playIds:
+The ${n} valid itemIds:
 ${itemList}
 `
 }

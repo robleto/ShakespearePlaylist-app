@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { deriveMode, formatRole, formatStampDate, formatVenue, toRenderData } from './stamps'
+import { deriveMode, formatStampDate, statusLine } from './stamps'
+import { roleLine, shakespeare } from '@/collections/shakespeare/collection'
 import type { Stamp } from '@/types/stamp'
 
 const base: Stamp = {
   id: 's-1',
-  playId: 'hamlet',
+  itemId: 'hamlet',
   date: '2024-03-14',
-  productionCompany: 'Royal Shakespeare Co.',
-  venue: 'Barbican',
-  city: 'London',
+  fields: { productionCompany: 'Royal Shakespeare Co.', venue: 'Barbican', city: 'London' },
   createdAt: '2024-03-15T10:00:00.000Z',
   source: 'manual',
 }
@@ -45,28 +44,26 @@ describe('stamps render helpers', () => {
     })
   })
 
-  describe('formatVenue', () => {
-    it('joins venue and city with " · "', () => {
-      expect(formatVenue({ venue: 'Barbican', city: 'London' })).toBe('Barbican · London')
+  describe('shakespeare visit text', () => {
+    const { face, ledger } = shakespeare.visit
+
+    it('stamp face prefers venue, falls back to company', () => {
+      expect(face(base.fields)).toEqual({ place: 'Barbican', locale: 'London' })
+      expect(face({ productionCompany: 'RSC' })).toEqual({ place: 'RSC', locale: '' })
     })
 
-    it('omits empty fields', () => {
-      expect(formatVenue({ venue: 'Barbican', city: '' })).toBe('Barbican')
-      expect(formatVenue({ venue: '', city: 'London' })).toBe('London')
-    })
-  })
-
-  describe('formatRole', () => {
-    it('prefers director over leadActor', () => {
-      expect(formatRole({ director: 'Robert Icke', leadActor: 'X' })).toBe('Dir. Robert Icke')
+    it('ledger leads with company and joins venue, city, role', () => {
+      expect(ledger({ ...base.fields, director: 'Robert Icke' })).toEqual({
+        lead: 'Royal Shakespeare Co.',
+        meta: 'Barbican · London · Dir. Robert Icke',
+      })
+      expect(ledger({ venue: 'Barbican' })).toEqual({ lead: '', meta: 'Barbican' })
     })
 
-    it('falls back to lead actor when no director', () => {
-      expect(formatRole({ leadActor: 'Adjoa Andoh' })).toBe('Lead — Adjoa Andoh')
-    })
-
-    it('returns empty string when neither is set', () => {
-      expect(formatRole({})).toBe('')
+    it('role prefers director, then lead actor, else empty', () => {
+      expect(roleLine({ director: 'Robert Icke', leadActor: 'X' })).toBe('Dir. Robert Icke')
+      expect(roleLine({ leadActor: 'Adjoa Andoh' })).toBe('Lead — Adjoa Andoh')
+      expect(roleLine({})).toBe('')
     })
   })
 
@@ -86,11 +83,9 @@ describe('stamps render helpers', () => {
     it('nodata when every stamp is empty across all fields', () => {
       const empty: Stamp = {
         id: 's-empty',
-        playId: 'hamlet',
+        itemId: 'hamlet',
         date: '',
-        productionCompany: '',
-        venue: '',
-        city: '',
+        fields: {},
         createdAt: '2024-03-15T10:00:00.000Z',
         source: 'manual',
       }
@@ -104,11 +99,9 @@ describe('stamps render helpers', () => {
     it('stamped when only the date is filled (year-only counts)', () => {
       const yearOnly: Stamp = {
         id: 's-year',
-        playId: 'hamlet',
+        itemId: 'hamlet',
         date: '2023',
-        productionCompany: '',
-        venue: '',
-        city: '',
+        fields: {},
         createdAt: '2024-03-15T10:00:00.000Z',
         source: 'manual',
       }
@@ -116,22 +109,11 @@ describe('stamps render helpers', () => {
     })
   })
 
-  describe('toRenderData', () => {
-    it('first stamp renders as circle, subsequent as rect', () => {
-      const out = toRenderData([base, { ...base, id: 's-2' }, { ...base, id: 's-3' }])
-      expect(out.map((s) => s.kind)).toEqual(['circle', 'rect', 'rect'])
-    })
-
-    it('packs venue + city and formats date', () => {
-      const [out] = toRenderData([base])
-      expect(out.venue).toBe('Barbican · London')
-      expect(out.date).toBe('14·MAR·2024')
-      expect(out.company).toBe('Royal Shakespeare Co.')
-    })
-
-    it('preserves stamp id for editing', () => {
-      const [out] = toRenderData([base])
-      expect(out.id).toBe('s-1')
+  describe('statusLine', () => {
+    it('uses the collection visit nouns', () => {
+      expect(statusLine('unstamped', 0)).toBe('STATUS · AWAITING INSPECTION')
+      expect(statusLine('stamped', 1)).toBe('STATUS · ATTESTED · 01 VIEWING')
+      expect(statusLine('multi', 3)).toBe('STATUS · ATTESTED · 03 VIEWINGS')
     })
   })
 })

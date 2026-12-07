@@ -4,7 +4,7 @@ A digital passport for tracking live Shakespeare productions. Thirty-nine plays,
 
 ## Status
 
-**v1, in progress.** Single-user, single-device, localStorage-backed. No accounts, no sync, no analytics.
+**v1, in progress.** Single-user, single-device, localStorage-backed (storage schema v2; v1 saves upgrade on load). No accounts, no sync, no analytics.
 
 ## Form factor
 
@@ -75,8 +75,11 @@ scripts/              Discovery pipeline
 3. Point `src/collections/index.ts` at it. (Choosing the collection by host is
    still to come.)
 
-Stamp fields (company, venue, director…) are still theatre-shaped; making them
-per-collection is the next step.
+A stamp is `{ itemId, date, fields, notes }`. `fields` holds whatever the
+collection declares in `visit.fields` (company, venue, director for
+Shakespeare; opponent, score for a ballpark), and `visit.face` / `visit.ledger`
+decide how a stamp reads on the page. The manual form, the AI intake prompt
+and its review form are all built from that list.
 
 ## Build sequence
 

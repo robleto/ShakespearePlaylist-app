@@ -3,13 +3,10 @@ import { z } from 'zod'
 /** What the AI is asked to return. Validated server-side before passing back. */
 export const extractedSchema = z.object({
   kind: z.literal('extracted'),
-  playId: z.string().min(1),
+  itemId: z.string().min(1),
   date: z.union([z.string().regex(/^\d{4}(-\d{2}(-\d{2})?)?$/), z.null()]).optional(),
-  productionCompany: z.union([z.string(), z.null()]).optional(),
-  venue: z.union([z.string(), z.null()]).optional(),
-  city: z.union([z.string(), z.null()]).optional(),
-  director: z.union([z.string(), z.null()]).optional(),
-  leadActor: z.union([z.string(), z.null()]).optional(),
+  /** The collection's visit fields; the route drops keys it doesn't declare. */
+  fields: z.record(z.union([z.string(), z.null()])).optional(),
   notes: z.union([z.string(), z.null()]).optional(),
   confidence: z.enum(['high', 'low']).default('high'),
 })

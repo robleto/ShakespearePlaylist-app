@@ -1,15 +1,14 @@
+import type { VisitFields } from '@/engine/types'
+
 export type StampSource = 'manual' | 'ai-chat'
 
 export type Stamp = {
   id: string
-  playId: string
+  itemId: string
   /** Year minimum; partial dates allowed. One of: "YYYY", "YYYY-MM", "YYYY-MM-DD". */
   date: string
-  productionCompany: string
-  venue: string
-  city: string
-  director?: string
-  leadActor?: string
+  /** The collection's visit fields; empty values are left out. */
+  fields: VisitFields
   notes?: string
   createdAt: string
   source: StampSource

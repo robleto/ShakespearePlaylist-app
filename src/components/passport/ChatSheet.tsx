@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { StampDraft } from '@/types/stamp'
+import type { VisitFields } from '@/engine/types'
+import { cleanFields } from '@/lib/playbook-storage'
 import { usePlaybook } from '@/hooks/usePlaybook'
 import { getItem } from '@/engine/items'
 import { collection } from '@/collections'
@@ -55,10 +57,10 @@ export function ChatSheet({ open, onClose }: { open: boolean; onClose: () => voi
       })
       const body = (await res.json()) as ChatRouteResponse
       if (body.kind === 'extracted') {
-        if (!getItem(body.data.playId)) {
+        if (!getItem(body.data.itemId)) {
           setPhase({
             kind: 'error',
-            message: `The model picked an unknown ${collection.vocab.item} id ("${body.data.playId}"). Try rewording.`,
+            message: `The model picked an unknown ${collection.vocab.item} id ("${body.data.itemId}"). Try rewording.`,
             sourceText: userText,
           })
           return
@@ -389,21 +391,21 @@ function ReviewView({
   onCancel: () => void
   onStamp: (draft: StampDraft) => void
 }) {
-  const item = getItem(data.playId)
+  const item = getItem(data.itemId)
+  const visitFields = collection.visit.fields
   const [date, setDate] = useState(data.date ?? '')
-  const [productionCompany, setCompany] = useState(data.productionCompany ?? '')
-  const [venue, setVenue] = useState(data.venue ?? '')
-  const [city, setCity] = useState(data.city ?? '')
-  const [director, setDirector] = useState(data.director ?? '')
-  const [leadActor, setLeadActor] = useState(data.leadActor ?? '')
+  const [fields, setFields] = useState<VisitFields>(cleanFields(data.fields ?? {}))
   const [notes, setNotes] = useState(data.notes ?? '')
   const [error, setError] = useState<string | null>(null)
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
-    if (!productionCompany.trim() || !venue.trim() || !city.trim()) {
-      setError('Production company, venue, and city are required.')
+    const required = visitFields.filter((f) => f.requiredOnIntake)
+    if (required.some((f) => !fields[f.key]?.trim())) {
+      setError(
+        `${listLabels(required.map((f) => f.label))} ${required.length > 1 ? 'are' : 'is'} required.`
+      )
       return
     }
     if (!date) {
@@ -411,13 +413,9 @@ function ReviewView({
       return
     }
     onStamp({
-      playId: data.playId,
+      itemId: data.itemId,
       date,
-      productionCompany: productionCompany.trim(),
-      venue: venue.trim(),
-      city: city.trim(),
-      director: director.trim() || undefined,
-      leadActor: leadActor.trim() || undefined,
+      fields: cleanFields(fields),
       notes: notes.trim() || undefined,
       source: 'ai-chat',
     })
@@ -440,7 +438,7 @@ function ReviewView({
           )}
         </div>
         <div className="play-title" style={{ fontSize: 22, lineHeight: 1.05 }}>
-          {item?.title ?? data.playId}
+          {item?.title ?? data.itemId}
         </div>
         {item?.subtitle && (
           <div className="play-sub" style={{ fontSize: 13 }}>
@@ -458,49 +456,17 @@ function ReviewView({
           style={inputStyle}
         />
       </Field>
-      <Field label="Production company">
-        <input
-          type="text"
-          value={productionCompany}
-          onChange={(e) => setCompany(e.target.value)}
-          required
-          style={inputStyle}
-        />
-      </Field>
-      <Field label="Venue">
-        <input
-          type="text"
-          value={venue}
-          onChange={(e) => setVenue(e.target.value)}
-          required
-          style={inputStyle}
-        />
-      </Field>
-      <Field label="City">
-        <input
-          type="text"
-          value={city}
-          onChange={(e) => setCity(e.target.value)}
-          required
-          style={inputStyle}
-        />
-      </Field>
-      <Field label="Director (optional)">
-        <input
-          type="text"
-          value={director}
-          onChange={(e) => setDirector(e.target.value)}
-          style={inputStyle}
-        />
-      </Field>
-      <Field label="Lead actor (optional)">
-        <input
-          type="text"
-          value={leadActor}
-          onChange={(e) => setLeadActor(e.target.value)}
-          style={inputStyle}
-        />
-      </Field>
+      {visitFields.map((f) => (
+        <Field key={f.key} label={f.requiredOnIntake ? f.label : `${f.label} (optional)`}>
+          <input
+            type="text"
+            value={fields[f.key] ?? ''}
+            onChange={(e) => setFields((prev) => ({ ...prev, [f.key]: e.target.value }))}
+            required={f.requiredOnIntake}
+            style={inputStyle}
+          />
+        </Field>
+      ))}
       <Field label="Notes (optional)">
         <textarea
           value={notes}
@@ -613,4 +579,13 @@ const btnPrimary: React.CSSProperties = {
 function todayISO(): string {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** ["A", "B", "C"] → "A, B, and C" — lower-cases all but the first. */
+function listLabels(labels: string[]): string {
+  const [first, ...rest] = labels
+  const tail = rest.map((l) => l.toLowerCase())
+  if (!tail.length) return first
+  if (tail.length === 1) return `${first} and ${tail[0]}`
+  return `${[first, ...tail.slice(0, -1)].join(', ')}, and ${tail[tail.length - 1]}`
 }

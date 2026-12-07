@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { z } from 'zod'
 import { buildSystemPrompt } from '@/lib/chat-prompt'
+import { collection } from '@/collections'
 import { parseAIResponse, type ChatRouteResponse } from '@/lib/chat-schema'
 
 const requestSchema = z.object({
@@ -51,7 +52,12 @@ export async function POST(req: Request): Promise<NextResponse<ChatRouteResponse
   try {
     const ai = parseAIResponse(rawText)
     if (ai.kind === 'extracted') {
-      return NextResponse.json({ kind: 'extracted', data: ai })
+      // Keep only the fields this collection declares.
+      const declared = new Set(collection.visit.fields.map((f) => f.key))
+      const fields = Object.fromEntries(
+        Object.entries(ai.fields ?? {}).filter(([k]) => declared.has(k))
+      )
+      return NextResponse.json({ kind: 'extracted', data: { ...ai, fields } })
     }
     return NextResponse.json({ kind: 'clarify', data: ai })
   } catch (err) {

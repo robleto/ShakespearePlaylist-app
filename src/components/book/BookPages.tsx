@@ -8,7 +8,7 @@ import { collection } from '@/collections'
 import { ITEMS } from '@/engine/items'
 import { usePlaybook } from '@/hooks/usePlaybook'
 import { useStampLanding } from '@/hooks/useStampLanding'
-import { deriveMode, formatRole, formatStampDate, formatVenue, statusLine } from '@/lib/stamps'
+import { deriveMode, formatStampDate, statusLine } from '@/lib/stamps'
 import { AnnotQuotes } from '@/components/passport/AnnotQuotes'
 import { StampAwaiting } from '@/components/passport/Stamp'
 import { FitTitle } from '@/components/passport/FitTitle'
@@ -25,7 +25,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
  */
 function CoverProgress() {
   const { stamps } = usePlaybook()
-  const seen = new Set(stamps.map((s) => s.playId))
+  const seen = new Set(stamps.map((s) => s.itemId))
   const ordered = ITEMS
   const count = ordered.filter((p) => seen.has(p.id)).length
   return (
@@ -210,8 +210,8 @@ export function ItemRegisterPage({
   onRecord: (itemId: string) => void
   onEdit: (stamp: Stamp) => void
 }) {
-  const { stampsForPlay } = usePlaybook()
-  const stamps = stampsForPlay(item.id)
+  const { stampsForItem } = usePlaybook()
+  const stamps = stampsForItem(item.id)
   const mode = deriveMode(stamps)
   const landingId = useStampLanding(stamps)
 
@@ -257,20 +257,21 @@ export function ItemRegisterPage({
           </div>
         ) : (
           <ol className="ledger">
-            {stamps.map((s, i) => (
-              <li key={s.id}>
-                <button type="button" className="ledger-row" onClick={() => onEdit(s)}>
-                  <span className="ledger-num">{pad(i + 1)}</span>
-                  <span className="ledger-date">{formatStampDate(s.date) || 'UNDATED'}</span>
-                  <span className="ledger-body">
-                    <span className="ledger-co">{s.productionCompany || 'Company unrecorded'}</span>
-                    <span className="ledger-meta">
-                      {[formatVenue(s), formatRole(s)].filter(Boolean).join(' · ') || '—'}
+            {stamps.map((s, i) => {
+              const row = collection.visit.ledger(s.fields)
+              return (
+                <li key={s.id}>
+                  <button type="button" className="ledger-row" onClick={() => onEdit(s)}>
+                    <span className="ledger-num">{pad(i + 1)}</span>
+                    <span className="ledger-date">{formatStampDate(s.date) || 'UNDATED'}</span>
+                    <span className="ledger-body">
+                      <span className="ledger-co">{row.lead || collection.visit.leadFallback}</span>
+                      <span className="ledger-meta">{row.meta || '—'}</span>
                     </span>
-                  </span>
-                </button>
-              </li>
-            ))}
+                  </button>
+                </li>
+              )
+            })}
           </ol>
         )}
       </div>

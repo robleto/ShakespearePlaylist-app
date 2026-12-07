@@ -1,4 +1,4 @@
-import type { Collection, Item } from '@/engine/types'
+import type { Collection, Item, VisitFields } from '@/engine/types'
 import items from './items.json'
 import seed from './seed.json'
 import { Seal } from './Seal'
@@ -48,6 +48,16 @@ const categoryLabel = (item: Item) =>
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
+/** "Barbican · London" */
+const venueLine = (f: VisitFields) => [f.venue, f.city].filter(Boolean).join(' · ')
+
+/** "Dir. Robert Icke" or "Lead — Adjoa Andoh"; empty if neither. */
+export function roleLine(f: VisitFields): string {
+  if (f.director) return `Dir. ${f.director}`
+  if (f.leadActor) return `Lead — ${f.leadActor}`
+  return ''
+}
+
 export const shakespeare: Collection = {
   id: 'shakespeare',
   // Predates collections; kept so existing holders keep their stamps.
@@ -88,6 +98,41 @@ export const shakespeare: Collection = {
     registerRunner: 'Visas · Viewings',
     indexKicker: 'SHAKESPEARE PRODUCTIONS',
     indexFooter: 'FIRST FOLIO ED. · XXXIX PLAYS',
+  },
+
+  visit: {
+    fields: [
+      {
+        key: 'productionCompany',
+        label: 'Production company',
+        placeholder: 'Royal Shakespeare Co.',
+        hint: '<name>',
+        requiredOnIntake: true,
+      },
+      {
+        key: 'venue',
+        label: 'Venue',
+        placeholder: 'Barbican',
+        hint: '<building/space>',
+        requiredOnIntake: true,
+      },
+      {
+        key: 'city',
+        label: 'City',
+        placeholder: 'London',
+        hint: '<city name>',
+        requiredOnIntake: true,
+      },
+      { key: 'director', label: 'Director', placeholder: 'Robert Icke', hint: '<name>' },
+      { key: 'leadActor', label: 'Lead actor', placeholder: 'Adjoa Andoh', hint: '<name>' },
+    ],
+    notesPlaceholder: 'Standing, gallery, or any detail worth keeping.',
+    face: (f) => ({ place: f.venue || f.productionCompany || '', locale: f.city ?? '' }),
+    ledger: (f) => ({
+      lead: f.productionCompany ?? '',
+      meta: [venueLine(f), roleLine(f)].filter(Boolean).join(' · '),
+    }),
+    leadFallback: 'Company unrecorded',
   },
 
   categories: CATEGORIES,

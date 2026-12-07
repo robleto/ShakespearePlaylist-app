@@ -1,107 +1,131 @@
 {
   "_meta": {
     "purpose": "Stand-in viewings so the passport has stamps to show before accounts exist. Loaded into the browser's playbook once per `version`; bump `version` after editing to merge new entries in. Replaced by per-user rows in Postgres when login ships.",
-    "entryShape": "Stamp without createdAt/source (see src/types/stamp.ts). `id` must be unique and stable. `date` is YYYY, YYYY-MM or YYYY-MM-DD. `playId` must match an id in src/lib/plays.ts."
+    "entryShape": "Stamp without createdAt/source (see src/types/stamp.ts). `id` must be unique and stable. `date` is YYYY, YYYY-MM or YYYY-MM-DD. `itemId` must match an id in items.json. `fields` keys come from the collection’s visit.fields."
   },
   "version": "2026-12-05",
   "viewings": [
     {
       "id": "seed-hamlet-2009",
-      "playId": "hamlet",
+      "itemId": "hamlet",
       "date": "2009-07",
-      "productionCompany": "Royal Shakespeare Company",
-      "venue": "Courtyard Theatre",
-      "city": "Stratford-upon-Avon",
-      "leadActor": "David Tennant"
+      "fields": {
+        "productionCompany": "Royal Shakespeare Company",
+        "venue": "Courtyard Theatre",
+        "city": "Stratford-upon-Avon",
+        "leadActor": "David Tennant"
+      }
     },
     {
       "id": "seed-hamlet-2015",
-      "playId": "hamlet",
+      "itemId": "hamlet",
       "date": "2015-09-12",
-      "productionCompany": "Sonia Friedman Productions",
-      "venue": "Barbican Theatre",
-      "city": "London"
+      "fields": {
+        "productionCompany": "Sonia Friedman Productions",
+        "venue": "Barbican Theatre",
+        "city": "London"
+      }
     },
     {
       "id": "seed-hamlet-2022",
-      "playId": "hamlet",
+      "itemId": "hamlet",
       "date": "2022",
-      "productionCompany": "Folger Theatre",
-      "venue": "Folger Shakespeare Library",
-      "city": "Washington, DC"
+      "fields": {
+        "productionCompany": "Folger Theatre",
+        "venue": "Folger Shakespeare Library",
+        "city": "Washington, DC"
+      }
     },
     {
       "id": "seed-macbeth-2013",
-      "playId": "macbeth",
+      "itemId": "macbeth",
       "date": "2013-10-04",
-      "productionCompany": "Shakespeare Theatre Company",
-      "venue": "Sidney Harman Hall",
-      "city": "Washington, DC"
+      "fields": {
+        "productionCompany": "Shakespeare Theatre Company",
+        "venue": "Sidney Harman Hall",
+        "city": "Washington, DC"
+      }
     },
     {
       "id": "seed-macbeth-2023",
-      "playId": "macbeth",
+      "itemId": "macbeth",
       "date": "2023-05",
-      "productionCompany": "Chicago Shakespeare Theater",
-      "venue": "Navy Pier",
-      "city": "Chicago, IL"
+      "fields": {
+        "productionCompany": "Chicago Shakespeare Theater",
+        "venue": "Navy Pier",
+        "city": "Chicago, IL"
+      }
     },
     {
       "id": "seed-midsummer-2018",
-      "playId": "midsummer-nights-dream",
+      "itemId": "midsummer-nights-dream",
       "date": "2018-07-21",
-      "productionCompany": "Oregon Shakespeare Festival",
-      "venue": "Allen Elizabethan Theatre",
-      "city": "Ashland, OR"
+      "fields": {
+        "productionCompany": "Oregon Shakespeare Festival",
+        "venue": "Allen Elizabethan Theatre",
+        "city": "Ashland, OR"
+      }
     },
     {
       "id": "seed-twelfth-night-2019",
-      "playId": "twelfth-night",
+      "itemId": "twelfth-night",
       "date": "2019-08",
-      "productionCompany": "The Public Theater",
-      "venue": "Delacorte Theater",
-      "city": "New York, NY",
+      "fields": {
+        "productionCompany": "The Public Theater",
+        "venue": "Delacorte Theater",
+        "city": "New York, NY"
+      },
       "notes": "Shakespeare in the Park"
     },
     {
       "id": "seed-tempest-2016",
-      "playId": "the-tempest",
+      "itemId": "the-tempest",
       "date": "2016",
-      "productionCompany": "Shakespeare's Globe",
-      "venue": "Globe Theatre",
-      "city": "London"
+      "fields": {
+        "productionCompany": "Shakespeare's Globe",
+        "venue": "Globe Theatre",
+        "city": "London"
+      }
     },
     {
       "id": "seed-much-ado-2021",
-      "playId": "much-ado-about-nothing",
+      "itemId": "much-ado-about-nothing",
       "date": "2021-06-19",
-      "productionCompany": "Folger Theatre",
-      "venue": "Folger Shakespeare Library",
-      "city": "Washington, DC"
+      "fields": {
+        "productionCompany": "Folger Theatre",
+        "venue": "Folger Shakespeare Library",
+        "city": "Washington, DC"
+      }
     },
     {
       "id": "seed-lear-2017",
-      "playId": "king-lear",
+      "itemId": "king-lear",
       "date": "2017-11",
-      "productionCompany": "Shakespeare Theatre Company",
-      "venue": "Sidney Harman Hall",
-      "city": "Washington, DC"
+      "fields": {
+        "productionCompany": "Shakespeare Theatre Company",
+        "venue": "Sidney Harman Hall",
+        "city": "Washington, DC"
+      }
     },
     {
       "id": "seed-richard-iii-2024",
-      "playId": "richard-iii",
+      "itemId": "richard-iii",
       "date": "2024-03-30",
-      "productionCompany": "Shakespeare's Globe",
-      "venue": "Sam Wanamaker Playhouse",
-      "city": "London"
+      "fields": {
+        "productionCompany": "Shakespeare's Globe",
+        "venue": "Sam Wanamaker Playhouse",
+        "city": "London"
+      }
     },
     {
       "id": "seed-romeo-2014",
-      "playId": "romeo-and-juliet",
+      "itemId": "romeo-and-juliet",
       "date": "2014",
-      "productionCompany": "American Shakespeare Center",
-      "venue": "Blackfriars Playhouse",
-      "city": "Staunton, VA"
+      "fields": {
+        "productionCompany": "American Shakespeare Center",
+        "venue": "Blackfriars Playhouse",
+        "city": "Staunton, VA"
+      }
     }
   ]
 }

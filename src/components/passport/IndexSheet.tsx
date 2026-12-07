@@ -34,7 +34,7 @@ export function IndexSheet({
 
   const stampCounts = useMemo(() => {
     const counts: Record<string, number> = {}
-    for (const s of stamps) counts[s.playId] = (counts[s.playId] ?? 0) + 1
+    for (const s of stamps) counts[s.itemId] = (counts[s.itemId] ?? 0) + 1
     return counts
   }, [stamps])
   const attestedTotal = Object.keys(stampCounts).length

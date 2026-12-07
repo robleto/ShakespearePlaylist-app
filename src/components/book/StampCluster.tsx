@@ -72,6 +72,7 @@ export function StampCluster({
       {shown.map((s, i) => {
         const slot = slots[i]
         const look = stampLook(item, i)
+        const face = collection.visit.face(s.fields)
         return (
           <button
             key={s.id}
@@ -95,8 +96,8 @@ export function StampCluster({
                 tier={i === 0 ? 'full' : 'compact'}
                 ink={look.ink}
                 title={item.title}
-                theatre={s.venue || s.productionCompany}
-                city={s.city}
+                theatre={face.place}
+                city={face.locale}
                 date={formatStampDate(s.date).replace(/·/g, ' ')}
                 year={/^\d{4}/.test(s.date) ? s.date.slice(0, 4) : ''}
                 plate={item.plate}
