@@ -2,11 +2,10 @@
 
 import { useCallback, useSyncExternalStore } from 'react'
 import type { Stamp, StampDraft } from '@/types/stamp'
-import seedFile from '../../data/my-viewings.json'
+import { collection } from '@/collections'
 import {
   type PlaybookState,
   type SeedFile,
-  STORAGE_KEY,
   addStamp as addStampPure,
   applySeed,
   deleteStamp as deleteStampPure,
@@ -36,11 +35,11 @@ function load() {
   if (typeof window === 'undefined') return
   if (hydrated) return
   try {
-    snapshot = readState(localStorage.getItem(STORAGE_KEY))
+    snapshot = readState(localStorage.getItem(collection.storageKey))
   } catch {
     snapshot = emptyState()
   }
-  const seeded = applySeed(snapshot, seedFile as SeedFile)
+  const seeded = collection.seed ? applySeed(snapshot, collection.seed as SeedFile) : snapshot
   if (seeded !== snapshot) {
     snapshot = seeded
     persist()
@@ -52,7 +51,7 @@ function load() {
 function persist() {
   if (typeof window === 'undefined') return
   try {
-    localStorage.setItem(STORAGE_KEY, writeState(snapshot))
+    localStorage.setItem(collection.storageKey, writeState(snapshot))
   } catch {
     // localStorage may be unavailable (private mode, quota); state is still
     // correct in memory for the session.
@@ -78,7 +77,7 @@ function getServerSnapshot(): PlaybookState {
 // Sync across tabs / windows
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
-    if (e.key !== STORAGE_KEY) return
+    if (e.key !== collection.storageKey) return
     snapshot = readState(e.newValue)
     emit()
   })

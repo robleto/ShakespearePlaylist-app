@@ -19,7 +19,7 @@ type State = { shown: Location; turn: Turn | null; seq: number }
 type Action = { type: 'nav'; to: Location } | { type: 'done'; key: number }
 
 const sameLoc = (a: Location, b: Location) =>
-  a.kind === b.kind && (a.kind === 'cover' || (b.kind === 'play' && a.playId === b.playId))
+  a.kind === b.kind && (a.kind === 'cover' || (b.kind === 'item' && a.itemId === b.itemId))
 
 function reducer(state: State, action: Action): State {
   if (action.type === 'done') {
@@ -38,7 +38,7 @@ export function usePageTurn() {
   const target = locationFromPath(pathname)
   const [state, dispatch] = useReducer(reducer, target, (t) => ({ shown: t, turn: null, seq: 0 }))
 
-  const targetKey = target.kind === 'cover' ? 'cover' : target.playId
+  const targetKey = target.kind === 'cover' ? 'cover' : target.itemId
   useEffect(() => {
     dispatch({ type: 'nav', to: locationFromPath(pathname) })
     // eslint-disable-next-line react-hooks/exhaustive-deps

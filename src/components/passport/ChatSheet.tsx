@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { StampDraft } from '@/types/stamp'
 import { usePlaybook } from '@/hooks/usePlaybook'
-import { getPlay } from '@/lib/plays'
+import { getItem } from '@/engine/items'
+import { collection } from '@/collections'
 import type { ChatRouteResponse, ClarifyAIResponse, ExtractedAIResponse } from '@/lib/chat-schema'
 
 type Phase =
@@ -54,10 +55,10 @@ export function ChatSheet({ open, onClose }: { open: boolean; onClose: () => voi
       })
       const body = (await res.json()) as ChatRouteResponse
       if (body.kind === 'extracted') {
-        if (!getPlay(body.data.playId)) {
+        if (!getItem(body.data.playId)) {
           setPhase({
             kind: 'error',
-            message: `The model picked an unknown play id ("${body.data.playId}"). Try rewording.`,
+            message: `The model picked an unknown ${collection.vocab.item} id ("${body.data.playId}"). Try rewording.`,
             sourceText: userText,
           })
           return
@@ -78,7 +79,7 @@ export function ChatSheet({ open, onClose }: { open: boolean; onClose: () => voi
   }
 
   function pickClarification(choice: string, sourceText: string) {
-    void send(`${sourceText}\n\n(For the play, I mean: ${choice}.)`)
+    void send(`${sourceText}\n\n(For the ${collection.vocab.item}, I mean: ${choice}.)`)
   }
 
   return createPortal(
@@ -237,7 +238,7 @@ function InputView({
     <div>
       <p className="mono-tiny" style={{ marginBottom: 8, lineHeight: 1.5, fontSize: 9 }}>
         Type a sentence about the show — what, where, when, who. Plain prose is fine. The agent will
-        pull the play and details out and let you review before stamping.
+        pull the {collection.vocab.item} and details out and let you review before stamping.
       </p>
       <textarea
         value={text}
@@ -362,8 +363,8 @@ function ErrorView({
         ! {message}
       </div>
       <p className="mono-tiny" style={{ fontSize: 9, lineHeight: 1.5, marginBottom: 14 }}>
-        You can retry the same input, rephrase, or close out and use the manual form on the play
-        page instead.
+        You can retry the same input, rephrase, or close out and use the manual form on the{' '}
+        {collection.vocab.item} page instead.
       </p>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         <button type="button" onClick={onBack} className="mono-cap" style={btnSecondary}>
@@ -388,7 +389,7 @@ function ReviewView({
   onCancel: () => void
   onStamp: (draft: StampDraft) => void
 }) {
-  const play = getPlay(data.playId)
+  const item = getItem(data.playId)
   const [date, setDate] = useState(data.date ?? '')
   const [productionCompany, setCompany] = useState(data.productionCompany ?? '')
   const [venue, setVenue] = useState(data.venue ?? '')
@@ -433,17 +434,17 @@ function ReviewView({
         }}
       >
         <div className="mono-tiny" style={{ fontSize: 8, marginBottom: 2 }}>
-          IDENTIFIED PLAY
+          IDENTIFIED {collection.vocab.item.toUpperCase()}
           {data.confidence === 'low' && (
             <span style={{ color: 'var(--vermilion)', marginLeft: 8 }}>· LOW CONFIDENCE</span>
           )}
         </div>
         <div className="play-title" style={{ fontSize: 22, lineHeight: 1.05 }}>
-          {play?.title ?? data.playId}
+          {item?.title ?? data.playId}
         </div>
-        {play?.subtitle && (
+        {item?.subtitle && (
           <div className="play-sub" style={{ fontSize: 13 }}>
-            {play.subtitle}
+            {item.subtitle}
           </div>
         )}
       </div>

@@ -2,16 +2,16 @@
 
 import { useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { getPlay } from '@/lib/plays'
+import { getItem } from '@/engine/items'
 import { type Location, locationHref, nextLocation, prevLocation } from '@/lib/navigation'
 import { usePageTurn } from '@/hooks/usePageTurn'
-import { PlayPageView } from '@/components/passport/PlayPageView'
+import { ItemPageView } from '@/components/passport/ItemPageView'
 import { CoverFace } from './BookPages'
 
 /*
  * Phone edition: the same passport, one page at a time.
  *
- * The closed cover is the home screen. Each play is a single leaf in
+ * The closed cover is the home screen. Each item is a single leaf in
  * the phone layout. Pages turn about the left edge, like a passport
  * held in one hand:
  *
@@ -36,10 +36,10 @@ export function MobileBook() {
   const go = (loc: Location) => router.push(locationHref(loc))
 
   function pageFor(loc: Location): React.ReactNode {
-    if (loc.kind === 'play') {
-      const play = getPlay(loc.playId)
-      if (play) {
-        return <PlayPageView play={play} />
+    if (loc.kind === 'item') {
+      const item = getItem(loc.itemId)
+      if (item) {
+        return <ItemPageView item={item} />
       }
     }
     return <CoverFace hint="Tap to open" />

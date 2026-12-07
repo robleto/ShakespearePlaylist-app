@@ -4,13 +4,14 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Stamp, StampDraft } from '@/types/stamp'
 import { usePlaybook } from '@/hooks/usePlaybook'
+import { collection } from '@/collections'
 
-type Mode = { kind: 'new'; playId: string } | { kind: 'edit'; stamp: Stamp } | null
+type Mode = { kind: 'new'; itemId: string } | { kind: 'edit'; stamp: Stamp } | null
 
 export function StampSheet({ mode, onClose }: { mode: Mode; onClose: () => void }) {
   const { addStamp, updateStamp, deleteStamp } = usePlaybook()
   const editing = mode?.kind === 'edit' ? mode.stamp : null
-  const playId = mode?.kind === 'new' ? mode.playId : (editing?.playId ?? '')
+  const itemId = mode?.kind === 'new' ? mode.itemId : (editing?.playId ?? '')
 
   const [date, setDate] = useState(editing?.date ?? today())
   const [productionCompany, setCompany] = useState(editing?.productionCompany ?? '')
@@ -71,7 +72,7 @@ export function StampSheet({ mode, onClose }: { mode: Mode; onClose: () => void 
       return
     }
     const draft: StampDraft = {
-      playId,
+      playId: itemId,
       date: dateTrim,
       productionCompany: productionCompany.trim(),
       venue: venue.trim(),
@@ -100,7 +101,7 @@ export function StampSheet({ mode, onClose }: { mode: Mode; onClose: () => void 
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={editing ? 'Edit stamp' : 'Record viewing'}
+      aria-label={editing ? 'Edit stamp' : `Record ${collection.vocab.visit}`}
       style={{
         position: 'fixed',
         inset: 0,
@@ -154,10 +155,10 @@ export function StampSheet({ mode, onClose }: { mode: Mode; onClose: () => void 
           >
             <div>
               <div className="mono-tiny" style={{ fontSize: 8 }}>
-                {editing ? 'AMEND ENTRY' : 'RECORD VIEWING'}
+                {editing ? 'AMEND ENTRY' : `RECORD ${collection.vocab.visit.toUpperCase()}`}
               </div>
               <div className="play-title" style={{ fontSize: 22, marginTop: 2, lineHeight: 1 }}>
-                {editing ? 'Amend Entry' : 'New Viewing'}
+                {editing ? 'Amend Entry' : `New ${capitalize(collection.vocab.visit)}`}
               </div>
             </div>
             <button
@@ -365,6 +366,10 @@ const inputStyle: React.CSSProperties = {
   color: 'var(--ink)',
   boxSizing: 'border-box',
   borderRadius: 0,
+}
+
+function capitalize(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
 function today(): string {

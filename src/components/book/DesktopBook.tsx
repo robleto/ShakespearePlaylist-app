@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { Stamp } from '@/types/stamp'
-import { PLAYS, getPlay } from '@/lib/plays'
+import { ITEMS, getItem } from '@/engine/items'
 import {
   type Location,
   locationHref,
@@ -13,10 +13,10 @@ import {
 } from '@/lib/navigation'
 import { usePageTurn } from '@/hooks/usePageTurn'
 import { StampSheet } from '@/components/passport/StampSheet'
-import { CoverFace, PlayDetailsPage, PlayRegisterPage } from './BookPages'
+import { CoverFace, ItemDetailsPage, ItemRegisterPage } from './BookPages'
 
 /*
- * Desktop edition: the playbook as a physical two-page book.
+ * Desktop edition: the passport as a physical two-page book.
  *
  * The route stays the source of truth (see usePageTurn), so keyboard
  * arrows, the index sheet and deep links all drive the same page turn.
@@ -31,27 +31,27 @@ import { CoverFace, PlayDetailsPage, PlayRegisterPage } from './BookPages'
  * revealed, so committing at animation end is seamless.
  */
 
-type SheetMode = { kind: 'new'; playId: string } | { kind: 'edit'; stamp: Stamp } | null
+type SheetMode = { kind: 'new'; itemId: string } | { kind: 'edit'; stamp: Stamp } | null
 
 export function DesktopBook() {
   const router = useRouter()
   const { shown, turn: flip, settledOn, finish } = usePageTurn()
   const [sheetMode, setSheetMode] = useState<SheetMode>(null)
 
-  const onRecord = useCallback((playId: string) => setSheetMode({ kind: 'new', playId }), [])
+  const onRecord = useCallback((itemId: string) => setSheetMode({ kind: 'new', itemId }), [])
   const onEdit = useCallback((stamp: Stamp) => setSheetMode({ kind: 'edit', stamp }), [])
   const closeSheet = useCallback(() => setSheetMode(null), [])
 
   function leftOf(loc: Location): React.ReactNode {
     if (loc.kind === 'cover') return null
-    const play = getPlay(loc.playId)
-    return play ? <PlayDetailsPage play={play} /> : null
+    const item = getItem(loc.itemId)
+    return item ? <ItemDetailsPage item={item} /> : null
   }
   function rightOf(loc: Location): React.ReactNode {
     if (loc.kind === 'cover') return <CoverFace />
-    const play = getPlay(loc.playId)
-    if (!play) return <CoverFace />
-    return <PlayRegisterPage play={play} onRecord={onRecord} onEdit={onEdit} />
+    const item = getItem(loc.itemId)
+    if (!item) return <CoverFace />
+    return <ItemRegisterPage item={item} onRecord={onRecord} onEdit={onEdit} />
   }
 
   const closed = settledOn.kind === 'cover'
@@ -62,7 +62,7 @@ export function DesktopBook() {
   const counter =
     settledOn.kind === 'cover'
       ? 'Cover'
-      : `${String(locationIndex(settledOn)).padStart(2, '0')} / ${PLAYS.length}`
+      : `${String(locationIndex(settledOn)).padStart(2, '0')} / ${ITEMS.length}`
 
   const go = (loc: Location) => router.push(locationHref(loc))
 

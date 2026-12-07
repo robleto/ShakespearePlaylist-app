@@ -11,11 +11,9 @@ import type { Stamp, StampDraft } from '@/types/stamp'
 export type PlaybookState = {
   v: 1
   stamps: Stamp[]
-  /** Version of data/my-viewings.json last merged in; see applySeed. */
+  /** Version of the collection's seed.json last merged in; see applySeed. */
   seed?: string
 }
-
-export const STORAGE_KEY = 'playbook:v1'
 
 export function emptyState(): PlaybookState {
   return { v: 1, stamps: [] }

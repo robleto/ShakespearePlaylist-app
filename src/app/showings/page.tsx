@@ -2,28 +2,32 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import type { Production } from '@/types/production'
 import { allProductions } from '@/lib/productions'
-import { PLAYS, getPlay } from '@/lib/plays'
+import { collection } from '@/collections'
+import { ITEMS, getItem } from '@/engine/items'
+import { itemHref } from '@/lib/navigation'
 import { ProductionRow } from '@/components/showings/ProductionRow'
 
-export const metadata: Metadata = { title: 'Showings · Shakespeare Productions' }
+const { showings } = collection
+
+export const metadata: Metadata = { title: `${showings.title} · ${collection.site.name}` }
 export const dynamic = 'force-dynamic' // "now playing" depends on today's date
 
 type View = 'what' | 'where'
 
 const TABS: { key: View; label: string; blurb: string }[] = [
-  { key: 'what', label: 'What to see where', blurb: 'Pick a play, find a stage.' },
-  { key: 'where', label: 'Where to see what', blurb: 'Pick a city, see what is on.' },
+  { key: 'what', ...showings.byItem },
+  { key: 'where', ...showings.byPlace },
 ]
 
 type Group = { key: string; title: string; items: Production[] }
 
 function byPlay(list: Production[]): Group[] {
-  const order = new Map(PLAYS.map((p, i) => [p.id, i]))
+  const order = new Map(ITEMS.map((p, i) => [p.id, i]))
   const groups = new Map<string, Production[]>()
   for (const p of list) groups.set(p.playId, [...(groups.get(p.playId) ?? []), p])
   return Array.from(groups.entries())
     .sort(([a], [b]) => (order.get(a) ?? 99) - (order.get(b) ?? 99))
-    .map(([id, items]) => ({ key: id, title: getPlay(id)?.title ?? id, items }))
+    .map(([id, items]) => ({ key: id, title: getItem(id)?.title ?? id, items }))
 }
 
 function byPlace(list: Production[]): Group[] {
@@ -54,7 +58,7 @@ function Groups({
           className={view === 'what' && g.key === focus ? 'sh-group is-focus' : 'sh-group'}
         >
           <h3 className="sh-group-title">
-            {view === 'what' ? <Link href={`/play/${g.key}`}>{g.title}</Link> : g.title}
+            {view === 'what' ? <Link href={itemHref(g.key)}>{g.title}</Link> : g.title}
           </h3>
           <ul className="sh-list">
             {g.items.map((p, i) => (
@@ -62,7 +66,7 @@ function Groups({
                 key={`${p.playId}-${p.venue}-${i}`}
                 production={p}
                 lead={
-                  view === 'what' ? p.productionCompany : (getPlay(p.playId)?.title ?? p.playId)
+                  view === 'what' ? p.productionCompany : (getItem(p.playId)?.title ?? p.playId)
                 }
                 sub={
                   view === 'what' ? `${p.venue} · ${p.city}` : `${p.productionCompany} · ${p.venue}`
@@ -88,13 +92,13 @@ export default function ShowingsPage({
   const closed = all.filter((p) => p.endDate < today).reverse()
   const group = view === 'what' ? byPlay : byPlace
   const tab = TABS.find((t) => t.key === view)!
-  const askedFor = searchParams.play ? getPlay(searchParams.play) : undefined
+  const askedFor = searchParams.play ? getItem(searchParams.play) : undefined
   const unlisted = askedFor && !all.some((p) => p.playId === askedFor.id)
 
   return (
     <main className="showings">
       <header className="sh-head">
-        <div className="mono-cap sh-kicker">Showings</div>
+        <div className="mono-cap sh-kicker">{showings.title}</div>
         <h1 className="play-title sh-title">{tab.label}</h1>
         <p className="play-sub sh-blurb">{tab.blurb}</p>
         <nav className="sh-tabs" aria-label="Showings view">

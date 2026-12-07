@@ -16,12 +16,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { z } from 'zod'
-import { PLAYS } from '@/lib/plays'
+import { ITEMS } from '@/engine/items'
 
 const SOURCE = path.join(process.cwd(), 'data', 'productions.source.json')
 const TARGET = path.join(process.cwd(), 'public', 'productions.json')
 
-const VALID_PLAY_IDS = new Set(PLAYS.map((p) => p.id))
+const VALID_PLAY_IDS = new Set(ITEMS.map((p) => p.id))
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
 const ProductionSchema = z

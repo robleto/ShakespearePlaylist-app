@@ -1,24 +1,19 @@
-import type { Play, PlayGenre } from '@/types/play'
-import { formatRuntime } from '@/lib/plays'
-
-const GENRE_LABEL: Record<PlayGenre, string> = {
-  tragedy: 'Tragedy',
-  comedy: 'Comedy',
-  history: 'History',
-  romance: 'Romance',
-  apocrypha: 'Apocrypha',
-}
+import type { Item } from '@/engine/types'
+import { collection } from '@/collections'
 
 /* The phone leaf is always short on room, so it carries only the
- * fields a theatre-goer reaches for. Acts, folio and source live on the
- * desktop data page, which drops them too when the lines need room. */
-export function SpecBlock({ play }: { play: Play }) {
+ * collection's core spec rows. Rows marked `extra` live on the desktop
+ * data page, which drops them too when the lines need room. */
+export function SpecBlock({ item }: { item: Item }) {
   return (
     <div className="spec">
-      <Row k="Class.">{GENRE_LABEL[play.genre]}</Row>
-      <Row k="Year writ.">{play.yearWritten}</Row>
-      <Row k="Cast">{play.characterCount} speaking parts</Row>
-      <Row k="Runtime">≈ {formatRuntime(play.approximateRuntime)} (uncut)</Row>
+      {collection.spec
+        .filter((row) => !row.extra)
+        .map((row) => (
+          <Row key={row.label} k={row.label}>
+            {row.value(item)}
+          </Row>
+        ))}
     </div>
   )
 }

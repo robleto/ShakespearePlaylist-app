@@ -37,23 +37,46 @@ pnpm test         # vitest
 
 ## Repo layout
 
+The app is an engine plus a collection pack. The engine knows about a book of
+items (one page each) and the stamps a holder collects against them; every
+Shakespeare-specific word, field, and emblem lives in the pack.
+
 ```
 src/
-  app/                Next.js routes
-    page.tsx          Cover
-    play/[id]/        Master play page (one page per play)
-  components/
-    passport/         Passport-specific primitives (Page, Stamp, Plate, Spec…)
-  hooks/              Client hooks (usePlaybook lands in Step 2)
-  lib/
-    plays.ts          Canonical 39-play data — source of truth
-  types/              Play, Stamp, Production
+  app/                Next.js routes (cover, /play/[id], /showings, /api/chat)
+  engine/
+    types.ts          Item, Collection — the contract a pack fills in
+    items.ts          Book-order lookups over the active collection
+  collections/
+    index.ts          Which collection this deployment serves
+    collection.test.ts  Shape checks every pack must pass
+    shakespeare/
+      collection.ts   Vocabulary, cover, categories, spec rows, MRZ, intake hints
+      items.json      The 39 plays
+      seed.json       Stand-in stamps until accounts ship
+      Seal.tsx        Cover emblem
+  components/         Book, passport, and showings UI (domain-free)
+  hooks/              usePlaybook (stamps store), page turns
+  lib/                Stamps, storage, navigation, intake prompt/schema
 prisma/
-  schema.prisma       v2 schema, dormant in v1
+  schema.prisma       v2 schema, dormant in v1 (rewritten when accounts ship)
 public/
-  plates/             SVG/PNG illustration plates per play (30 of 39)
-scripts/              Discovery pipeline lands in Step 4
+  plates/             SVG/PNG illustration plates per item
+scripts/              Discovery pipeline
 ```
+
+### Adding a collection
+
+1. Create `src/collections/<id>/` with `items.json` (see `Item` in
+   `src/engine/types.ts`), a `collection.ts` exporting a `Collection`, and a
+   `Seal.tsx`.
+2. Add it to `COLLECTIONS` in `src/collections/collection.test.ts` and run
+   `pnpm test`.
+3. Point `src/collections/index.ts` at it. (Choosing the collection by host is
+   still to come.)
+
+Stamp fields (company, venue, director…) are still theatre-shaped; making them
+per-collection is the next step.
 
 ## Build sequence
 

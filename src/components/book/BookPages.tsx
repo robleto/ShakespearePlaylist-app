@@ -2,39 +2,31 @@
 
 import { useLayoutEffect, useReducer, useRef } from 'react'
 import { FindShowingLink } from '@/components/passport/FindShowingLink'
-import type { Play, PlayGenre } from '@/types/play'
+import type { Item } from '@/engine/types'
 import type { Stamp } from '@/types/stamp'
-import { PLAYS, formatRuntime } from '@/lib/plays'
+import { collection } from '@/collections'
+import { ITEMS } from '@/engine/items'
 import { usePlaybook } from '@/hooks/usePlaybook'
 import { useStampLanding } from '@/hooks/useStampLanding'
 import { deriveMode, formatRole, formatStampDate, formatVenue, statusLine } from '@/lib/stamps'
 import { AnnotQuotes } from '@/components/passport/AnnotQuotes'
 import { StampAwaiting } from '@/components/passport/Stamp'
-import { PlaybookSeal } from '@/components/passport/PlaybookSeal'
 import { FitTitle } from '@/components/passport/FitTitle'
 import { PageRunner } from '@/components/passport/PageRunner'
 import { StampCluster } from './StampCluster'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-const GENRE_LABEL: Record<PlayGenre, string> = {
-  tragedy: 'Tragedy',
-  comedy: 'Comedy',
-  history: 'History',
-  romance: 'Romance',
-  apocrypha: 'Apocrypha',
-}
-
 /* ── Closed-book cover: laid out like a passport ───────────────── */
 
 /*
- * Progress, foil-stamped on the cover: one tick per play in book order,
- * filled once that play has been attested, and the count beneath.
+ * Progress, foil-stamped on the cover: one tick per item in book order,
+ * filled once that item has been attested, and the count beneath.
  */
 function CoverProgress() {
   const { stamps } = usePlaybook()
   const seen = new Set(stamps.map((s) => s.playId))
-  const ordered = [...PLAYS].sort((a, b) => a.pageNumber - b.pageNumber)
+  const ordered = ITEMS
   const count = ordered.filter((p) => seen.has(p.id)).length
   return (
     <div className="cover-progress">
@@ -51,21 +43,22 @@ function CoverProgress() {
 }
 
 export function CoverFace({ hint }: { hint?: string }) {
+  const { cover, Seal } = collection
   return (
     <div className="book-cover">
       <div className="book-cover-head">
-        <div className="book-cover-nation-sub">Productions of</div>
-        <div className="book-cover-nation">Shakespeare</div>
+        <div className="book-cover-nation-sub">{cover.nationSub}</div>
+        <div className="book-cover-nation">{cover.nation}</div>
       </div>
       <div className="book-cover-mid">
         <div className="book-cover-seal">
-          <PlaybookSeal size={168} />
+          <Seal size={168} />
         </div>
         <CoverProgress />
       </div>
       <div className="book-cover-doc">
-        <div className="book-cover-word">Passport</div>
-        <div className="book-cover-sub">Experience Stamps</div>
+        <div className="book-cover-word">{cover.word}</div>
+        <div className="book-cover-sub">{cover.sub}</div>
         {hint && <div className="book-cover-hint">{hint}</div>}
       </div>
     </div>
@@ -74,8 +67,8 @@ export function CoverFace({ hint }: { hint?: string }) {
 
 /* ── Left leaf: the data page ──────────────────────────────────── */
 
-/** Machine-readable zone, built only from the play's own fields. */
-function mrzLines(play: Play): [string, string] {
+/** Machine-readable zone, built only from the item's own fields. */
+function mrzLines(item: Item): [string, string] {
   const clean = (s: string) =>
     s
       .normalize('NFD')
@@ -84,15 +77,11 @@ function mrzLines(play: Play): [string, string] {
       .toUpperCase()
       .replace(/[^A-Z0-9]+/g, '<')
       .replace(/^<|<$/g, '')
-  const l1 = `PV<SPB${clean(play.title)}<<${clean(play.subtitle)}`.padEnd(44, '<').slice(0, 44)
-  const l2 = [
-    clean(play.serial).replace(/</g, ''),
-    String(play.yearWritten),
-    play.genre.slice(0, 3).toUpperCase(),
-    `A${play.acts}`,
-    `C${pad(play.characterCount)}`,
-    `R${play.approximateRuntime}`,
-  ]
+  const { issuer, codes } = collection.mrz
+  const l1 = `PV<${issuer}${clean(item.title)}<<${clean(item.subtitle)}`
+    .padEnd(44, '<')
+    .slice(0, 44)
+  const l2 = [clean(item.serial).replace(/</g, ''), ...codes(item)]
     .join('<')
     .padEnd(44, '<')
     .slice(0, 44)
@@ -109,10 +98,10 @@ function Field({ k, v, wide }: { k: string; v: React.ReactNode; wide?: boolean }
 }
 
 /*
- * Acts, folio and source are the first to go when room runs short: if
- * the notable lines would have to scroll, the data page drops them.
+ * The collection's `extra` spec rows are the first to go when room runs
+ * short: if the quotes would have to scroll, the data page drops them.
  *
- * The answer depends only on the play and the leaf height, so it is
+ * The answer depends only on the item and the leaf height, so it is
  * worked out once and shared by every copy of that page (the turning
  * leaf, then the half it settles into). The leaf measures in a layout
  * effect, before paint, so a page never shows fields it then drops.
@@ -131,11 +120,11 @@ if (typeof document !== 'undefined' && document.fonts) {
   document.fonts.ready.then(refit)
 }
 
-function useRoomForLines(playId: string) {
+function useRoomForLines(itemId: string) {
   const leafRef = useRef<HTMLDivElement>(null)
   const linesRef = useRef<HTMLDivElement>(null)
   const [, rerender] = useReducer((n: number) => n + 1, 0)
-  const key = `${playId}@${leafHeight}`
+  const key = `${itemId}@${leafHeight}`
   const fits = fitsByPage.get(key) // undefined: not measured yet
 
   useLayoutEffect(() => {
@@ -170,37 +159,36 @@ function useRoomForLines(playId: string) {
   return { leafRef, linesRef, fit: fits === undefined ? 'pending' : fits ? 'all' : 'tight' }
 }
 
-export function PlayDetailsPage({ play }: { play: Play }) {
-  const [l1, l2] = mrzLines(play)
-  const { leafRef, linesRef, fit } = useRoomForLines(play.id)
+export function ItemDetailsPage({ item }: { item: Item }) {
+  const [l1, l2] = mrzLines(item)
+  const { leafRef, linesRef, fit } = useRoomForLines(item.id)
   return (
     <div className="page leaf leaf-left" ref={leafRef} data-fit={fit}>
-      <PageRunner page={play.pageNumber} total={PLAYS.length} />
+      <PageRunner page={item.pageNumber} total={ITEMS.length} />
       <div className="chrome-line thin" style={{ marginTop: 6 }} />
 
       <FitTitle as="h2" size="56px" style={{ margin: '22px 0 0' }}>
-        {play.title}
+        {item.title}
       </FitTitle>
       <div className="play-sub" style={{ fontSize: 19, marginTop: 6 }}>
-        {play.subtitle}
+        {item.subtitle}
       </div>
 
       <div className="dp-grid">
-        <Field k="Class." v={GENRE_LABEL[play.genre]} />
-        <Field k="Year writ." v={play.yearWritten} />
-        <Field k="Cast" v={`${play.characterCount} speaking parts`} />
-        <Field k="Runtime" v={`≈ ${formatRuntime(play.approximateRuntime)} uncut`} />
-        {fit !== 'tight' && (
-          <>
-            <Field k="Acts" v={play.acts} />
-            <Field k="Folio" v={play.folioLabel} />
-            <Field k="Source" v={play.source} wide />
-          </>
-        )}
+        {collection.spec
+          .filter((row) => !row.extra || fit !== 'tight')
+          .map((row) => (
+            <Field
+              key={row.label}
+              k={row.label}
+              v={(row.desktopValue ?? row.value)(item)}
+              wide={row.wide}
+            />
+          ))}
       </div>
 
       <div className="leaf-scroll" ref={linesRef}>
-        <AnnotQuotes quotes={play.notableLines} refs={play.notableLineRefs} />
+        <AnnotQuotes quotes={item.quotes ?? []} refs={item.quoteRefs} />
       </div>
 
       <div className="mrz" aria-hidden>
@@ -213,25 +201,25 @@ export function PlayDetailsPage({ play }: { play: Play }) {
 
 /* ── Right leaf: the visa page ─────────────────────────────────── */
 
-export function PlayRegisterPage({
-  play,
+export function ItemRegisterPage({
+  item,
   onRecord,
   onEdit,
 }: {
-  play: Play
-  onRecord: (playId: string) => void
+  item: Item
+  onRecord: (itemId: string) => void
   onEdit: (stamp: Stamp) => void
 }) {
   const { stampsForPlay } = usePlaybook()
-  const stamps = stampsForPlay(play.id)
+  const stamps = stampsForPlay(item.id)
   const mode = deriveMode(stamps)
   const landingId = useStampLanding(stamps)
 
   return (
     <div className="page leaf leaf-right">
       <div className="runner">
-        <span className="spaced">Visas · Viewings</span>
-        <span className="spaced register-runner-title">{play.title}</span>
+        <span className="spaced">{collection.vocab.registerRunner}</span>
+        <span className="spaced register-runner-title">{item.title}</span>
       </div>
       <div className="chrome-line thin" style={{ marginTop: 6 }} />
 
@@ -245,7 +233,7 @@ export function PlayRegisterPage({
           </div>
         ) : (
           <StampCluster
-            play={play}
+            item={item}
             stamps={stamps}
             landingId={landingId}
             onEdit={onEdit}
@@ -262,9 +250,9 @@ export function PlayRegisterPage({
       <div className="leaf-scroll">
         {stamps.length === 0 ? (
           <div className="mono-tiny" style={{ padding: '8px 0 12px' }}>
-            No viewings on record
+            No {collection.vocab.visits} on record
             <div style={{ marginTop: 10 }}>
-              <FindShowingLink playId={play.id} />
+              <FindShowingLink itemId={item.id} />
             </div>
           </div>
         ) : (
@@ -295,10 +283,10 @@ export function PlayRegisterPage({
           </span>
           <button
             type="button"
-            onClick={() => onRecord(play.id)}
+            onClick={() => onRecord(item.id)}
             className={`mono-cap record-btn ${mode === 'unstamped' ? 'is-empty' : ''}`}
           >
-            + Record viewing
+            + Record {collection.vocab.visit}
           </button>
         </div>
       </div>

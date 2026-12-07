@@ -1,11 +1,28 @@
 import Link from 'next/link'
-import { PLAYS } from '@/lib/plays'
+import { Fragment } from 'react'
+import { collection } from '@/collections'
+import { ITEMS } from '@/engine/items'
 import { HOLDER } from '@/lib/holder'
-import { PlaybookSeal } from '@/components/passport/PlaybookSeal'
+import { itemHref } from '@/lib/navigation'
 import { ProgressBadge } from '@/components/passport/ProgressBadge'
 
+/** Lines joined with <br />, as the cover's stacked blocks print them. */
+function Lines({ lines }: { lines: string[] }) {
+  return (
+    <>
+      {lines.map((line, i) => (
+        <Fragment key={i}>
+          {i > 0 && <br />}
+          {line}
+        </Fragment>
+      ))}
+    </>
+  )
+}
+
 export default function CoverPage() {
-  const firstPlay = PLAYS[0]
+  const firstItem = ITEMS[0]
+  const { site, routeCover, Seal } = collection
   return (
     <div
       className="page"
@@ -40,20 +57,20 @@ export default function CoverPage() {
             letterSpacing: '.28em',
           }}
         >
-          · PASSPORT OF VIEWING ·
+          {routeCover.kicker}
         </div>
 
         <h1 className="play-title" style={{ fontSize: 46, lineHeight: 0.9, margin: 0 }}>
-          Shakespeare
+          {site.mark[0]}
           <br />
-          <span style={{ fontStyle: 'italic', fontWeight: 400 }}>Productions</span>
+          <span style={{ fontStyle: 'italic', fontWeight: 400 }}>{site.mark[1]}</span>
         </h1>
         <div className="play-sub" style={{ fontSize: 13, marginTop: 6, padding: '0 12px' }}>
-          An Inventory of Productions Attended Live
+          {routeCover.tagline}
         </div>
 
         <div style={{ margin: '20px 0 18px' }}>
-          <PlaybookSeal size={120} />
+          <Seal size={120} />
         </div>
 
         <div
@@ -66,10 +83,7 @@ export default function CoverPage() {
             lineHeight: 1.5,
           }}
         >
-          AFTER MR. WILLIAM SHAKESPEARES
-          <br />
-          COMEDIES, HISTORIES &amp; TRAGEDIES
-          <br />· LONDON · ANNO MDCXXIII ·
+          <Lines lines={routeCover.colophon} />
         </div>
 
         <div
@@ -82,9 +96,7 @@ export default function CoverPage() {
             color: 'var(--ink-soft)',
           }}
         >
-          A page is attested when its play has been seen in performance.
-          <br />
-          The completed book is the artifact.
+          <Lines lines={routeCover.rule} />
         </div>
       </div>
 
@@ -137,9 +149,9 @@ export default function CoverPage() {
           gap: 6,
         }}
       >
-        <ProgressBadge total={PLAYS.length} />
+        <ProgressBadge total={ITEMS.length} />
         <Link
-          href={`/play/${firstPlay.id}`}
+          href={itemHref(firstItem.id)}
           className="mono-cap"
           style={{
             color: 'var(--vermilion)',

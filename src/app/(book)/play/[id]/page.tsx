@@ -1,13 +1,13 @@
 import { notFound } from 'next/navigation'
-import { PLAYS, getPlay } from '@/lib/plays'
-import { PlayPageView } from '@/components/passport/PlayPageView'
+import { ITEMS, getItem } from '@/engine/items'
+import { ItemPageView } from '@/components/passport/ItemPageView'
 
 export function generateStaticParams() {
-  return PLAYS.map((play) => ({ id: play.id }))
+  return ITEMS.map((item) => ({ id: item.id }))
 }
 
-export default function PlayPage({ params }: { params: { id: string } }) {
-  const play = getPlay(params.id)
-  if (!play) notFound()
-  return <PlayPageView play={play} />
+export default function ItemPage({ params }: { params: { id: string } }) {
+  const item = getItem(params.id)
+  if (!item) notFound()
+  return <ItemPageView item={item} />
 }

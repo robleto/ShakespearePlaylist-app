@@ -1,12 +1,13 @@
 'use client'
 
-import type { Play } from '@/types/play'
+import type { Item } from '@/engine/types'
 import type { Stamp } from '@/types/stamp'
 import { formatStampDate } from '@/lib/stamps'
+import { collection } from '@/collections'
 import { PassportStamp, STAMP_INKS, STAMP_VARIANTS } from './PassportStamp'
 
 /*
- * A play's viewings as passport stamps, scattered across whatever
+ * An item's visits as passport stamps, scattered across whatever
  * positioned box the caller provides. Shared by the desktop visa page
  * and the phone leaf so a viewing always carries the same shape, ink
  * and position on both.
@@ -40,21 +41,21 @@ const SLOTS: Record<number, Slot[]> = {
 
 export const MAX_SHOWN_STAMPS = 4
 
-export function stampLook(play: Play, i: number) {
+export function stampLook(item: Item, i: number) {
   return {
-    variant: STAMP_VARIANTS[(play.pageNumber + i * 2) % STAMP_VARIANTS.length],
-    ink: STAMP_INKS[(play.pageNumber * 2 + i) % STAMP_INKS.length],
+    variant: STAMP_VARIANTS[(item.pageNumber + i * 2) % STAMP_VARIANTS.length],
+    ink: STAMP_INKS[(item.pageNumber * 2 + i) % STAMP_INKS.length],
   }
 }
 
 export function StampCluster({
-  play,
+  item,
   stamps,
   landingId,
   onEdit,
   scales,
 }: {
-  play: Play
+  item: Item
   stamps: Stamp[]
   landingId?: string | null
   onEdit: (stamp: Stamp) => void
@@ -70,12 +71,12 @@ export function StampCluster({
     <>
       {shown.map((s, i) => {
         const slot = slots[i]
-        const look = stampLook(play, i)
+        const look = stampLook(item, i)
         return (
           <button
             key={s.id}
             type="button"
-            aria-label={`Edit viewing ${i + 1}`}
+            aria-label={`Edit ${collection.vocab.visit} ${i + 1}`}
             onClick={() => onEdit(s)}
             className="stamp-slot"
             style={{
@@ -93,12 +94,12 @@ export function StampCluster({
                 variant={look.variant}
                 tier={i === 0 ? 'full' : 'compact'}
                 ink={look.ink}
-                title={play.title}
+                title={item.title}
                 theatre={s.venue || s.productionCompany}
                 city={s.city}
                 date={formatStampDate(s.date).replace(/·/g, ' ')}
                 year={/^\d{4}/.test(s.date) ? s.date.slice(0, 4) : ''}
-                plate={play.plate}
+                plate={item.plate}
               />
             </span>
           </button>

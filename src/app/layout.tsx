@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from 'next'
 import { Cinzel, EB_Garamond, IBM_Plex_Sans, IBM_Plex_Mono } from 'next/font/google'
 import { StampDefs } from '@/components/passport/StampDefs'
 import { TopNav } from '@/components/TopNav'
+import { collection } from '@/collections'
 import GoogleAnalytics from './GoogleAnalytics'
 
 const garamond = EB_Garamond({
@@ -37,9 +38,8 @@ const plexMono = IBM_Plex_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Shakespeare Productions',
-  description:
-    'A passport for live Shakespeare. Thirty-nine plays, stamped on the page when the show is seen.',
+  title: collection.site.name,
+  description: collection.site.description,
 }
 
 export const viewport: Viewport = {
