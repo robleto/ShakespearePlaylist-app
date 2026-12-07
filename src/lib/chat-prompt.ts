@@ -1,5 +1,5 @@
-import { collection } from '@/collections'
-import { ITEMS } from '@/engine/items'
+import type { Collection } from '@/engine/types'
+import { itemsOf } from '@/engine/items'
 
 /**
  * Build the system prompt for the chat intake agent. Includes the
@@ -7,17 +7,18 @@ import { ITEMS } from '@/engine/items'
  * shorthand ("Dream", "Scottish play"). todayISO grounds relative-date
  * resolution ("last Tuesday") to the user's clock, not the model's training.
  */
-export function buildSystemPrompt(todayISO: string): string {
-  const { intake, vocab } = collection
-  const n = ITEMS.length
-  const itemList = ITEMS.map((p) => {
-    const alts = p.altTitles?.length ? ` — also: ${p.altTitles.join(', ')}` : ''
-    return `  ${p.id} = "${p.title}"${alts}`
-  }).join('\n')
+export function buildSystemPrompt(c: Collection, todayISO: string): string {
+  const { intake, vocab } = c
+  const items = itemsOf(c)
+  const n = items.length
+  const itemList = items
+    .map((p) => {
+      const alts = p.altTitles?.length ? ` — also: ${p.altTitles.join(', ')}` : ''
+      return `  ${p.id} = "${p.title}"${alts}`
+    })
+    .join('\n')
   const aliasHints = intake.aliasHints.join(', ')
-  const fieldLines = collection.visit.fields
-    .map((f) => `    "${f.key}": "${f.hint}" or null`)
-    .join(',\n')
+  const fieldLines = c.visit.fields.map((f) => `    "${f.key}": "${f.hint}" or null`).join(',\n')
 
   return `You are the intake agent for ${intake.product}. The user will describe ${intake.subject} they saw. Extract
 the structured fields below.

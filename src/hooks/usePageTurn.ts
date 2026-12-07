@@ -3,12 +3,13 @@
 import { useEffect, useReducer } from 'react'
 import { usePathname } from 'next/navigation'
 import { type Location, locationFromPath, locationIndex } from '@/lib/navigation'
+import { useCollection } from '@/collections/context'
 
 /*
  * Page-turn state shared by the phone and desktop books.
  *
- * The route is the source of truth (/ = closed cover, /play/[id] = that
- * play). When it changes we hold the old location long enough to animate
+ * The route is the source of truth (/ = closed cover, /<segment>/[id] =
+ * that item). When it changes we hold the old location long enough to animate
  * one leaf turning, then commit. A new turn while one is mid-air lands
  * the current one instantly and starts the next from where it was headed.
  */
@@ -16,7 +17,10 @@ import { type Location, locationFromPath, locationIndex } from '@/lib/navigation
 export type TurnDir = 'fwd' | 'back'
 export type Turn = { from: Location; to: Location; dir: TurnDir; key: number }
 type State = { shown: Location; turn: Turn | null; seq: number }
-type Action = { type: 'nav'; to: Location } | { type: 'done'; key: number }
+/** `rank` is book order, so the reducer can tell forward from back. */
+type Action =
+  | { type: 'nav'; to: Location; rank: (l: Location) => number }
+  | { type: 'done'; key: number }
 
 const sameLoc = (a: Location, b: Location) =>
   a.kind === b.kind && (a.kind === 'cover' || (b.kind === 'item' && a.itemId === b.itemId))
@@ -28,19 +32,24 @@ function reducer(state: State, action: Action): State {
   }
   const current = state.turn ? state.turn.to : state.shown
   if (sameLoc(current, action.to)) return state
-  const dir: TurnDir = locationIndex(action.to) > locationIndex(current) ? 'fwd' : 'back'
+  const dir: TurnDir = action.rank(action.to) > action.rank(current) ? 'fwd' : 'back'
   const seq = state.seq + 1
   return { shown: current, turn: { from: current, to: action.to, dir, key: seq }, seq }
 }
 
 export function usePageTurn() {
+  const collection = useCollection()
   const pathname = usePathname()
-  const target = locationFromPath(pathname)
+  const target = locationFromPath(collection, pathname)
   const [state, dispatch] = useReducer(reducer, target, (t) => ({ shown: t, turn: null, seq: 0 }))
 
   const targetKey = target.kind === 'cover' ? 'cover' : target.itemId
   useEffect(() => {
-    dispatch({ type: 'nav', to: locationFromPath(pathname) })
+    dispatch({
+      type: 'nav',
+      to: locationFromPath(collection, pathname),
+      rank: (l) => locationIndex(collection, l),
+    })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targetKey])
 

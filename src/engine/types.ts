@@ -67,9 +67,16 @@ export type SpecRow = {
 }
 
 export type Collection = {
+  /** Must match an id in src/collections/hosts.ts. */
   id: string
   /** localStorage key for the holder's stamps. */
   storageKey: string
+
+  /** URL segment for an item page: "play" → /play/hamlet. */
+  itemSegment: string
+
+  /** Favicon set under /public. Sizes as in the <link> tags. */
+  icons: { svg: string; apple?: string }
 
   site: {
     /** Tab title and metadata: "Shakespeare Productions". */
@@ -112,6 +119,8 @@ export type Collection = {
     indexKicker: string
     /** Index sheet footer: "FIRST FOLIO ED. · XXXIX PLAYS". */
     indexFooter: string
+    /** Heading over an item's quotes: "NOTABLE LINES". */
+    quotesLabel: string
   }
 
   /** What a stamp records beyond date and notes, and how it reads. */
@@ -119,9 +128,9 @@ export type Collection = {
     fields: VisitField[]
     notesPlaceholder: string
     /** Printed on the passport stamp: arc headline and locale line. */
-    face: (f: VisitFields) => { place: string; locale: string }
+    face: (f: VisitFields, item: Item) => { place: string; locale: string }
     /** A register ledger row: bold lead, then a meta line. */
-    ledger: (f: VisitFields) => { lead: string; meta: string }
+    ledger: (f: VisitFields, item: Item) => { lead: string; meta: string }
     /** Ledger lead when nothing was recorded: "Company unrecorded". */
     leadFallback: string
   }
@@ -161,9 +170,12 @@ export type Collection = {
   /** Stand-in stamps merged in once per version, until accounts exist. */
   seed?: unknown
 
-  showings: {
+  /** Where to see what next. Omit and the Showings page and links go away. */
+  showings?: {
     title: string
     byItem: { label: string; blurb: string }
     byPlace: { label: string; blurb: string }
+    /** Published listings file under /public, e.g. productions.json. */
+    file: string
   }
 }

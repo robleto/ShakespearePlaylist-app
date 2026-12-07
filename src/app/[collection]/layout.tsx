@@ -1,0 +1,99 @@
+import './globals.css'
+import '@/components/book/book.css'
+import '@/collections/ballparks/theme.css'
+import type { Metadata, Viewport } from 'next'
+import { notFound } from 'next/navigation'
+import { Cinzel, EB_Garamond, IBM_Plex_Sans, IBM_Plex_Mono, Zilla_Slab } from 'next/font/google'
+import { StampDefs } from '@/components/passport/StampDefs'
+import { TopNav } from '@/components/TopNav'
+import { COLLECTION_IDS, getCollection } from '@/collections'
+import type { CollectionId } from '@/collections/hosts'
+import { CollectionProvider } from '@/collections/context'
+import GoogleAnalytics from '../GoogleAnalytics'
+
+/*
+ * Root layout, one per collection. Requests arrive here through
+ * src/middleware.ts, which rewrites /x to /<collection>/x by host.
+ */
+
+const garamond = EB_Garamond({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  style: ['normal', 'italic'],
+  display: 'swap',
+  variable: '--font-display',
+})
+
+/* Titling faces. A collection's theme picks one as --font-title. */
+const cinzel = Cinzel({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  display: 'swap',
+  variable: '--font-cinzel',
+})
+
+const slab = Zilla_Slab({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  style: ['normal', 'italic'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-slab',
+})
+
+const plexSans = IBM_Plex_Sans({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600'],
+  display: 'swap',
+  variable: '--font-body',
+})
+
+const plexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-mono',
+})
+
+type Params = { params: { collection: string } }
+
+export function generateStaticParams() {
+  return COLLECTION_IDS.map((collection) => ({ collection }))
+}
+
+export function generateMetadata({ params }: Params): Metadata {
+  const c = getCollection(params.collection)
+  if (!c) return {}
+  return {
+    title: c.site.name,
+    description: c.site.description,
+    icons: {
+      icon: [{ url: c.icons.svg, type: 'image/svg+xml' }],
+      ...(c.icons.apple ? { apple: c.icons.apple } : {}),
+    },
+  }
+}
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+}
+
+export default function RootLayout({ children, params }: Params & { children: React.ReactNode }) {
+  const c = getCollection(params.collection)
+  if (!c) notFound()
+  const fonts = [garamond, cinzel, slab, plexSans, plexMono].map((f) => f.variable).join(' ')
+  return (
+    <html lang="en" data-edition="light" data-collection={c.id} className={fonts}>
+      <body>
+        <GoogleAnalytics />
+        <CollectionProvider id={c.id as CollectionId}>
+          <StampDefs />
+          <TopNav />
+          {children}
+        </CollectionProvider>
+      </body>
+    </html>
+  )
+}

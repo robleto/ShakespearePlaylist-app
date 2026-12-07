@@ -1,14 +1,15 @@
 type Props = {
+  label: string
   quotes: string[]
   refs?: (string | null)[]
 }
 
-export function AnnotQuotes({ quotes, refs }: Props) {
+export function AnnotQuotes({ label, quotes, refs }: Props) {
   const visible = quotes.slice(0, 3)
   return (
     <div className="annot">
       <div className="lbl">
-        <span>NOTABLE LINES</span>
+        <span>{label}</span>
       </div>
       {visible.map((q, i) => {
         const ref = refs?.[i]

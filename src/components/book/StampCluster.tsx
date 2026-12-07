@@ -3,7 +3,7 @@
 import type { Item } from '@/engine/types'
 import type { Stamp } from '@/types/stamp'
 import { formatStampDate } from '@/lib/stamps'
-import { collection } from '@/collections'
+import { useCollection } from '@/collections/context'
 import { PassportStamp, STAMP_INKS, STAMP_VARIANTS } from './PassportStamp'
 
 /*
@@ -62,6 +62,7 @@ export function StampCluster({
   /** Scale for 1, 2, 3 and 4 stamps — sized to the box they sit in. */
   scales: [number, number, number, number]
 }) {
+  const collection = useCollection()
   const shown = stamps.slice(0, MAX_SHOWN_STAMPS)
   if (shown.length === 0) return null
   const slots = SLOTS[shown.length]
@@ -72,7 +73,7 @@ export function StampCluster({
       {shown.map((s, i) => {
         const slot = slots[i]
         const look = stampLook(item, i)
-        const face = collection.visit.face(s.fields)
+        const face = collection.visit.face(s.fields, item)
         return (
           <button
             key={s.id}
@@ -96,7 +97,7 @@ export function StampCluster({
                 tier={i === 0 ? 'full' : 'compact'}
                 ink={look.ink}
                 title={item.title}
-                theatre={face.place}
+                place={face.place}
                 city={face.locale}
                 date={formatStampDate(s.date).replace(/·/g, ' ')}
                 year={/^\d{4}/.test(s.date) ? s.date.slice(0, 4) : ''}

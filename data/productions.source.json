@@ -1,11 +1,11 @@
 {
   "_meta": {
     "purpose": "Curated source for the discovery layer. Edit here, then run `pnpm discovery:publish` to emit public/productions.json. This file is the editorial truth — the published file is its sorted, validated, timestamped copy.",
-    "entryShape": "Each entry must match the Production type in src/types/production.ts. playId must match an id in src/lib/plays.ts."
+    "entryShape": "Each entry must match the Production type in src/types/production.ts. itemId must match an id in src/collections/shakespeare/items.json."
   },
   "productions": [
     {
-      "playId": "hamlet",
+      "itemId": "hamlet",
       "productionCompany": "Folger Theatre",
       "venue": "Folger Shakespeare Library",
       "city": "Washington, DC",
@@ -15,7 +15,7 @@
       "lastVerified": "2026-05-12"
     },
     {
-      "playId": "hamlet",
+      "itemId": "hamlet",
       "productionCompany": "The Public Theater",
       "venue": "Delacorte Theater, Central Park",
       "city": "New York, NY",
@@ -26,7 +26,7 @@
       "note": "Free Shakespeare in the Park"
     },
     {
-      "playId": "midsummer-nights-dream",
+      "itemId": "midsummer-nights-dream",
       "productionCompany": "Oregon Shakespeare Festival",
       "venue": "Allen Elizabethan Theatre",
       "city": "Ashland, OR",
@@ -36,7 +36,7 @@
       "lastVerified": "2026-05-12"
     },
     {
-      "playId": "macbeth",
+      "itemId": "macbeth",
       "productionCompany": "Royal Shakespeare Company",
       "venue": "Royal Shakespeare Theatre",
       "city": "Stratford-upon-Avon",

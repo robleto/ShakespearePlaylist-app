@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { Fragment } from 'react'
-import { collection } from '@/collections'
-import { ITEMS } from '@/engine/items'
+import { notFound } from 'next/navigation'
+import { getCollection } from '@/collections'
+import { itemsOf } from '@/engine/items'
 import { HOLDER } from '@/lib/holder'
 import { itemHref } from '@/lib/navigation'
 import { ProgressBadge } from '@/components/passport/ProgressBadge'
@@ -20,9 +21,11 @@ function Lines({ lines }: { lines: string[] }) {
   )
 }
 
-export default function CoverPage() {
-  const firstItem = ITEMS[0]
-  const { site, routeCover, Seal } = collection
+export default function CoverPage({ params }: { params: { collection: string } }) {
+  const c = getCollection(params.collection)
+  if (!c) notFound()
+  const items = itemsOf(c)
+  const { site, routeCover, Seal } = c
   return (
     <div
       className="page"
@@ -149,9 +152,9 @@ export default function CoverPage() {
           gap: 6,
         }}
       >
-        <ProgressBadge total={ITEMS.length} />
+        <ProgressBadge total={items.length} />
         <Link
-          href={itemHref(firstItem.id)}
+          href={itemHref(c, items[0].id)}
           className="mono-cap"
           style={{
             color: 'var(--vermilion)',

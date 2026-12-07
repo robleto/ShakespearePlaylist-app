@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { deriveMode, formatStampDate, statusLine } from './stamps'
 import { roleLine, shakespeare } from '@/collections/shakespeare/collection'
+import { ballparks } from '@/collections/ballparks/collection'
+import { getItem } from '@/engine/items'
 import type { Stamp } from '@/types/stamp'
 
 const base: Stamp = {
@@ -45,7 +47,9 @@ describe('stamps render helpers', () => {
   })
 
   describe('shakespeare visit text', () => {
-    const { face, ledger } = shakespeare.visit
+    const hamlet = getItem(shakespeare, 'hamlet')!
+    const face = (f: Stamp['fields']) => shakespeare.visit.face(f, hamlet)
+    const ledger = (f: Stamp['fields']) => shakespeare.visit.ledger(f, hamlet)
 
     it('stamp face prefers venue, falls back to company', () => {
       expect(face(base.fields)).toEqual({ place: 'Barbican', locale: 'London' })
@@ -111,9 +115,29 @@ describe('stamps render helpers', () => {
 
   describe('statusLine', () => {
     it('uses the collection visit nouns', () => {
-      expect(statusLine('unstamped', 0)).toBe('STATUS · AWAITING INSPECTION')
-      expect(statusLine('stamped', 1)).toBe('STATUS · ATTESTED · 01 VIEWING')
-      expect(statusLine('multi', 3)).toBe('STATUS · ATTESTED · 03 VIEWINGS')
+      expect(statusLine(shakespeare, 'unstamped', 0)).toBe('STATUS · AWAITING INSPECTION')
+      expect(statusLine(shakespeare, 'stamped', 1)).toBe('STATUS · ATTESTED · 01 VIEWING')
+      expect(statusLine(shakespeare, 'multi', 3)).toBe('STATUS · ATTESTED · 03 VIEWINGS')
+      expect(statusLine(ballparks, 'multi', 2)).toBe('STATUS · ATTESTED · 02 GAMES')
+    })
+  })
+
+  describe('ballparks visit text', () => {
+    const fenway = getItem(ballparks, 'fenway-park')!
+
+    it('stamp face heads with the opponent, else the home club', () => {
+      expect(ballparks.visit.face({ opponent: 'New York Yankees' }, fenway)).toEqual({
+        place: 'vs. New York Yankees',
+        locale: 'Boston, MA',
+      })
+      expect(ballparks.visit.face({}, fenway).place).toBe('Boston Red Sox')
+    })
+
+    it('ledger leads with the opponent and joins score and seats', () => {
+      expect(
+        ballparks.visit.ledger({ opponent: 'Orioles', score: 'W 5–3', seats: 'Sec 42' }, fenway)
+      ).toEqual({ lead: 'vs. Orioles', meta: 'W 5–3 · Sec 42' })
+      expect(ballparks.visit.ledger({}, fenway)).toEqual({ lead: '', meta: '' })
     })
   })
 })

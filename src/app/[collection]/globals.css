@@ -2,13 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Shakespeare Productions — page styles
+/* Passport — page styles
  * Ported from the design handoff (styles.css). Production-quality CSS;
  * keep this file aligned with the handoff source of truth. Only
  * adaptation: font-family declarations use our next/font CSS variables.
  */
 
 :root {
+  /* Titling face; a collection theme may swap it (see src/collections/<id>/theme.css). */
+  --font-title: var(--font-cinzel);
   /* light edition: cream + ink + vermilion */
   --paper: #ece4d0;
   --paper-deep: #e2d8c0;

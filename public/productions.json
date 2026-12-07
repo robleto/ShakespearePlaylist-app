@@ -1,7 +1,7 @@
 {
   "productions": [
     {
-      "playId": "hamlet",
+      "itemId": "hamlet",
       "productionCompany": "Folger Theatre",
       "venue": "Folger Shakespeare Library",
       "city": "Washington, DC",
@@ -11,7 +11,7 @@
       "lastVerified": "2026-05-12"
     },
     {
-      "playId": "hamlet",
+      "itemId": "hamlet",
       "productionCompany": "The Public Theater",
       "venue": "Delacorte Theater, Central Park",
       "city": "New York, NY",
@@ -22,7 +22,7 @@
       "note": "Free Shakespeare in the Park"
     },
     {
-      "playId": "macbeth",
+      "itemId": "macbeth",
       "productionCompany": "Royal Shakespeare Company",
       "venue": "Royal Shakespeare Theatre",
       "city": "Stratford-upon-Avon",
@@ -32,7 +32,7 @@
       "lastVerified": "2026-05-12"
     },
     {
-      "playId": "midsummer-nights-dream",
+      "itemId": "midsummer-nights-dream",
       "productionCompany": "Oregon Shakespeare Festival",
       "venue": "Allen Elizabethan Theatre",
       "city": "Ashland, OR",

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import type { Stamp } from '@/types/stamp'
 import type { Item } from '@/engine/types'
-import { collection } from '@/collections'
+import { useCollection } from '@/collections/context'
 import { usePlaybook } from '@/hooks/usePlaybook'
 import { deriveMode, statusLine } from '@/lib/stamps'
 import { useStampLanding } from '@/hooks/useStampLanding'
@@ -20,6 +20,7 @@ import { StampCluster } from '@/components/book/StampCluster'
 type SheetMode = { kind: 'new'; itemId: string } | { kind: 'edit'; stamp: Stamp } | null
 
 export function ItemPageView({ item }: { item: Item }) {
+  const collection = useCollection()
   const { stampsForItem } = usePlaybook()
   const stamps = stampsForItem(item.id)
   const mode = deriveMode(stamps)
@@ -32,7 +33,7 @@ export function ItemPageView({ item }: { item: Item }) {
     if (target) setSheetMode({ kind: 'edit', stamp: target })
   }
 
-  const statusText = statusLine(mode, stamps.length)
+  const statusText = statusLine(collection, mode, stamps.length)
 
   return (
     <>
@@ -99,12 +100,16 @@ export function ItemPageView({ item }: { item: Item }) {
             remains and scrolls internally if it overflows. Keeps the
             page-as-leaf bounded; user scrolls the section, not the leaf. */}
         <div className="pp-lines">
-          {mode === 'unstamped' && (
+          {mode === 'unstamped' && collection.showings && (
             <div style={{ marginBottom: 10 }}>
               <FindShowingLink itemId={item.id} />
             </div>
           )}
-          <AnnotQuotes quotes={item.quotes ?? []} refs={item.quoteRefs} />
+          <AnnotQuotes
+            label={collection.vocab.quotesLabel}
+            quotes={item.quotes ?? []}
+            refs={item.quoteRefs}
+          />
         </div>
 
         {/* footer status + record affordance — fixed at the bottom of

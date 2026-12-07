@@ -6,11 +6,12 @@ import type { Stamp, StampDraft } from '@/types/stamp'
 import type { VisitFields } from '@/engine/types'
 import { cleanFields } from '@/lib/playbook-storage'
 import { usePlaybook } from '@/hooks/usePlaybook'
-import { collection } from '@/collections'
+import { useCollection } from '@/collections/context'
 
 type Mode = { kind: 'new'; itemId: string } | { kind: 'edit'; stamp: Stamp } | null
 
 export function StampSheet({ mode, onClose }: { mode: Mode; onClose: () => void }) {
+  const collection = useCollection()
   const { addStamp, updateStamp, deleteStamp } = usePlaybook()
   const editing = mode?.kind === 'edit' ? mode.stamp : null
   const itemId = mode?.kind === 'new' ? mode.itemId : (editing?.itemId ?? '')

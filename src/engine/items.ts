@@ -1,17 +1,25 @@
-import { collection } from '@/collections'
-import type { Item } from './types'
+import type { Collection, Item } from './types'
+
+const sorted = new WeakMap<Collection, Item[]>()
 
 /** Every item in book order. */
-export const ITEMS: Item[] = [...collection.items].sort((a, b) => a.pageNumber - b.pageNumber)
-
-export function getItem(id: string): Item | undefined {
-  return ITEMS.find((i) => i.id === id)
+export function itemsOf(c: Collection): Item[] {
+  let list = sorted.get(c)
+  if (!list) {
+    list = [...c.items].sort((a, b) => a.pageNumber - b.pageNumber)
+    sorted.set(c, list)
+  }
+  return list
 }
 
-export function getItemByPage(page: number): Item | undefined {
-  return ITEMS.find((i) => i.pageNumber === page)
+export function getItem(c: Collection, id: string): Item | undefined {
+  return itemsOf(c).find((i) => i.id === id)
 }
 
-export function categoryLabel(item: Item): string {
-  return collection.categories.find((c) => c.key === item.category)?.label ?? item.category
+export function getItemByPage(c: Collection, page: number): Item | undefined {
+  return itemsOf(c).find((i) => i.pageNumber === page)
+}
+
+export function categoryLabel(c: Collection, item: Item): string {
+  return c.categories.find((k) => k.key === item.category)?.label ?? item.category
 }

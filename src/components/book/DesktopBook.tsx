@@ -3,7 +3,8 @@
 import { useCallback, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { Stamp } from '@/types/stamp'
-import { ITEMS, getItem } from '@/engine/items'
+import { getItem, itemsOf } from '@/engine/items'
+import { useCollection } from '@/collections/context'
 import {
   type Location,
   locationHref,
@@ -34,6 +35,7 @@ import { CoverFace, ItemDetailsPage, ItemRegisterPage } from './BookPages'
 type SheetMode = { kind: 'new'; itemId: string } | { kind: 'edit'; stamp: Stamp } | null
 
 export function DesktopBook() {
+  const collection = useCollection()
   const router = useRouter()
   const { shown, turn: flip, settledOn, finish } = usePageTurn()
   const [sheetMode, setSheetMode] = useState<SheetMode>(null)
@@ -44,12 +46,12 @@ export function DesktopBook() {
 
   function leftOf(loc: Location): React.ReactNode {
     if (loc.kind === 'cover') return null
-    const item = getItem(loc.itemId)
+    const item = getItem(collection, loc.itemId)
     return item ? <ItemDetailsPage item={item} /> : null
   }
   function rightOf(loc: Location): React.ReactNode {
     if (loc.kind === 'cover') return <CoverFace />
-    const item = getItem(loc.itemId)
+    const item = getItem(collection, loc.itemId)
     if (!item) return <CoverFace />
     return <ItemRegisterPage item={item} onRecord={onRecord} onEdit={onEdit} />
   }
@@ -62,9 +64,9 @@ export function DesktopBook() {
   const counter =
     settledOn.kind === 'cover'
       ? 'Cover'
-      : `${String(locationIndex(settledOn)).padStart(2, '0')} / ${ITEMS.length}`
+      : `${String(locationIndex(collection, settledOn)).padStart(2, '0')} / ${itemsOf(collection).length}`
 
-  const go = (loc: Location) => router.push(locationHref(loc))
+  const go = (loc: Location) => router.push(locationHref(collection, loc))
 
   return (
     <div className="desktop-book" aria-label="Passport">
@@ -74,7 +76,7 @@ export function DesktopBook() {
         <div className="book-half book-left">{baseLeft}</div>
         <div
           className="book-half book-right"
-          onClick={closed && !flip ? () => go(nextLocation(settledOn)) : undefined}
+          onClick={closed && !flip ? () => go(nextLocation(collection, settledOn)) : undefined}
         >
           {baseRight}
         </div>
@@ -104,7 +106,7 @@ export function DesktopBook() {
           type="button"
           className="book-nav prev"
           aria-label="Previous page"
-          onClick={() => go(prevLocation(settledOn))}
+          onClick={() => go(prevLocation(collection, settledOn))}
           hidden={closed}
         >
           <svg viewBox="0 0 16 16" aria-hidden>
@@ -115,7 +117,7 @@ export function DesktopBook() {
           type="button"
           className="book-nav next"
           aria-label={closed ? 'Open book' : 'Next page'}
-          onClick={() => go(nextLocation(settledOn))}
+          onClick={() => go(nextLocation(collection, settledOn))}
         >
           <svg viewBox="0 0 16 16" aria-hidden>
             <path d="m6 3 5 5-5 5" />

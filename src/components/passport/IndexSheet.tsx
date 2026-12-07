@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo } from 'react'
 import Link from 'next/link'
-import { collection } from '@/collections'
-import { ITEMS } from '@/engine/items'
+import { useCollection } from '@/collections/context'
+import { itemsOf } from '@/engine/items'
 import { itemHref } from '@/lib/navigation'
 import { usePlaybook } from '@/hooks/usePlaybook'
 
@@ -16,6 +16,8 @@ export function IndexSheet({
   onClose: () => void
   currentItemId?: string
 }) {
+  const collection = useCollection()
+  const ITEMS = itemsOf(collection)
   const { stamps } = usePlaybook()
 
   // Lock body scroll while open + close on Escape
@@ -147,7 +149,7 @@ export function IndexSheet({
                 return (
                   <li key={item.id}>
                     <Link
-                      href={itemHref(item.id)}
+                      href={itemHref(collection, item.id)}
                       onClick={onClose}
                       style={{
                         display: 'grid',

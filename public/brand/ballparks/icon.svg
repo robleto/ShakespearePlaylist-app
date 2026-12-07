@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The cover's diamond seal reduced to what survives at 16px: foil
+       ring, outfield fence, infield diamond, bases. -->
+  <rect width="64" height="64" rx="13" fill="#1f3a2c"/>
+  <circle cx="32" cy="32" r="25" fill="none" stroke="#cdb07a" stroke-width="3"/>
+  <path d="M15 30a24 24 0 0 1 34 0" fill="none" stroke="#cdb07a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M32 48L43 37L32 26L21 37Z" fill="none" stroke="#cdb07a" stroke-width="3.2" stroke-linejoin="round"/>
+  <g fill="#cdb07a">
+    <circle cx="43" cy="37" r="2.4"/>
+    <circle cx="32" cy="26" r="2.4"/>
+    <circle cx="21" cy="37" r="2.4"/>
+    <circle cx="32" cy="48" r="2.4"/>
+  </g>
+</svg>

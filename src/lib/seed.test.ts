@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { applySeed, deleteStamp, emptyState, type SeedFile } from './playbook-storage'
 import seedJson from '@/collections/shakespeare/seed.json'
 import { getItem } from '@/engine/items'
+import { shakespeare } from '@/collections/shakespeare/collection'
 
 const seed: SeedFile = {
   version: 'v1',
@@ -47,7 +48,7 @@ describe('applySeed', () => {
   it('the shakespeare seed.json is well formed', () => {
     const ids = new Set<string>()
     for (const v of seedJson.viewings) {
-      expect(getItem(v.itemId), v.itemId).toBeDefined()
+      expect(getItem(shakespeare, v.itemId), v.itemId).toBeDefined()
       expect(v.date).toMatch(/^\d{4}(-\d{2}(-\d{2})?)?$/)
       expect(ids.has(v.id), v.id).toBe(false)
       ids.add(v.id)

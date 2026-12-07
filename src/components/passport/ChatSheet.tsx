@@ -7,7 +7,7 @@ import type { VisitFields } from '@/engine/types'
 import { cleanFields } from '@/lib/playbook-storage'
 import { usePlaybook } from '@/hooks/usePlaybook'
 import { getItem } from '@/engine/items'
-import { collection } from '@/collections'
+import { useCollection } from '@/collections/context'
 import type { ChatRouteResponse, ClarifyAIResponse, ExtractedAIResponse } from '@/lib/chat-schema'
 
 type Phase =
@@ -18,6 +18,7 @@ type Phase =
   | { kind: 'error'; message: string; sourceText: string }
 
 export function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const collection = useCollection()
   const { addStamp } = usePlaybook()
   const [text, setText] = useState('')
   const [phase, setPhase] = useState<Phase>({ kind: 'input' })
@@ -53,11 +54,11 @@ export function ChatSheet({ open, onClose }: { open: boolean; onClose: () => voi
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: userText, todayISO: todayISO() }),
+        body: JSON.stringify({ collection: collection.id, text: userText, todayISO: todayISO() }),
       })
       const body = (await res.json()) as ChatRouteResponse
       if (body.kind === 'extracted') {
-        if (!getItem(body.data.itemId)) {
+        if (!getItem(collection, body.data.itemId)) {
           setPhase({
             kind: 'error',
             message: `The model picked an unknown ${collection.vocab.item} id ("${body.data.itemId}"). Try rewording.`,
@@ -236,11 +237,13 @@ function InputView({
   setText: (s: string) => void
   onSend: () => void
 }) {
+  const collection = useCollection()
   return (
     <div>
       <p className="mono-tiny" style={{ marginBottom: 8, lineHeight: 1.5, fontSize: 9 }}>
-        Type a sentence about the show — what, where, when, who. Plain prose is fine. The agent will
-        pull the {collection.vocab.item} and details out and let you review before stamping.
+        Type a sentence about the {collection.vocab.visit} — what, where, when, who. Plain prose is
+        fine. The agent will pull the {collection.vocab.item} and details out and let you review
+        before stamping.
       </p>
       <textarea
         value={text}
@@ -349,6 +352,7 @@ function ErrorView({
   onRetry: () => void
   onBack: () => void
 }) {
+  const collection = useCollection()
   return (
     <div>
       <div
@@ -391,7 +395,8 @@ function ReviewView({
   onCancel: () => void
   onStamp: (draft: StampDraft) => void
 }) {
-  const item = getItem(data.itemId)
+  const collection = useCollection()
+  const item = getItem(collection, data.itemId)
   const visitFields = collection.visit.fields
   const [date, setDate] = useState(data.date ?? '')
   const [fields, setFields] = useState<VisitFields>(cleanFields(data.fields ?? {}))

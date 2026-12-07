@@ -1,5 +1,5 @@
 import type { Stamp } from '@/types/stamp'
-import { collection } from '@/collections'
+import type { Collection } from '@/engine/types'
 
 export type StampMode = 'unstamped' | 'stamped' | 'multi' | 'nodata'
 
@@ -47,8 +47,8 @@ export function deriveMode(stamps: Stamp[]): StampMode {
 }
 
 /** Registry status line shown at the foot of an item page. */
-export function statusLine(mode: StampMode, count: number): string {
-  const { visit, visits } = collection.vocab
+export function statusLine(c: Collection, mode: StampMode, count: number): string {
+  const { visit, visits } = c.vocab
   if (mode === 'unstamped') return 'STATUS · AWAITING INSPECTION'
   if (mode === 'nodata') return 'STATUS · ATTESTED · UNDOCUMENTED'
   if (mode === 'multi') {

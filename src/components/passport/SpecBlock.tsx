@@ -1,10 +1,11 @@
 import type { Item } from '@/engine/types'
-import { collection } from '@/collections'
+import { useCollection } from '@/collections/context'
 
 /* The phone leaf is always short on room, so it carries only the
  * collection's core spec rows. Rows marked `extra` live on the desktop
  * data page, which drops them too when the lines need room. */
 export function SpecBlock({ item }: { item: Item }) {
+  const collection = useCollection()
   return (
     <div className="spec">
       {collection.spec

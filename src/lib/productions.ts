@@ -2,53 +2,28 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type { Production, ProductionsFile } from '@/types/production'
 
-// Server-only. Reads public/productions.json (the static file the
-// discovery:publish pipeline emits) and provides per-play lookups.
+// Server-only. Reads a collection's published listings file under
+// public/ (the static file the discovery:publish pipeline emits).
 //
-// The file is read once at module init and cached for the process. In
-// dev, restarting `pnpm dev` reloads it. In prod, a redeploy or a new
-// process picks up the new file. v1 doesn't need cache invalidation.
+// Each file is read once and cached for the process. In dev, restarting
+// `pnpm dev` reloads it. In prod, a redeploy picks up the new file.
 
-const PRODUCTIONS_FILE = path.join(process.cwd(), 'public', 'productions.json')
+const cache = new Map<string, ProductionsFile>()
 
-let cached: ProductionsFile | null = null
-
-function load(): ProductionsFile {
-  if (cached) return cached
+function load(file: string): ProductionsFile {
+  const hit = cache.get(file)
+  if (hit) return hit
+  let parsed: ProductionsFile
   try {
-    const raw = fs.readFileSync(PRODUCTIONS_FILE, 'utf-8')
-    const parsed = JSON.parse(raw) as ProductionsFile
-    cached = parsed
-    return parsed
+    parsed = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', file), 'utf-8'))
   } catch {
-    cached = { productions: [], lastPublished: null }
-    return cached
+    parsed = { productions: [], lastPublished: null }
   }
+  cache.set(file, parsed)
+  return parsed
 }
 
-export function productionsForPlay(playId: string): Production[] {
-  return load()
-    .productions.filter((p) => p.playId === playId)
-    .sort((a, b) => a.startDate.localeCompare(b.startDate))
-}
-
-/** Every listed production, grouped by play and sorted by start date. */
-export function productionsByPlay(): Record<string, Production[]> {
-  const out: Record<string, Production[]> = {}
-  for (const p of load().productions) {
-    ;(out[p.playId] ??= []).push(p)
-  }
-  for (const list of Object.values(out)) {
-    list.sort((a, b) => a.startDate.localeCompare(b.startDate))
-  }
-  return out
-}
-
-/** Every listed production, sorted by start date. */
-export function allProductions(): Production[] {
-  return [...load().productions].sort((a, b) => a.startDate.localeCompare(b.startDate))
-}
-
-export function productionsLastPublished(): string | null {
-  return load().lastPublished
+/** Every listed production in `file`, sorted by start date. */
+export function allProductions(file: string): Production[] {
+  return [...load(file).productions].sort((a, b) => a.startDate.localeCompare(b.startDate))
 }

@@ -1,5 +1,5 @@
 export type Production = {
-  playId: string
+  itemId: string
   productionCompany: string
   venue: string
   city: string

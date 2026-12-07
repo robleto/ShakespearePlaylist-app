@@ -62,6 +62,8 @@ export const shakespeare: Collection = {
   id: 'shakespeare',
   // Predates collections; kept so existing holders keep their stamps.
   storageKey: 'playbook:v1',
+  itemSegment: 'play',
+  icons: { svg: '/brand/shakespeare/icon.svg', apple: '/brand/shakespeare/apple-icon.png' },
 
   site: {
     name: 'Shakespeare Productions',
@@ -98,6 +100,7 @@ export const shakespeare: Collection = {
     registerRunner: 'Visas · Viewings',
     indexKicker: 'SHAKESPEARE PRODUCTIONS',
     indexFooter: 'FIRST FOLIO ED. · XXXIX PLAYS',
+    quotesLabel: 'NOTABLE LINES',
   },
 
   visit: {
@@ -127,7 +130,10 @@ export const shakespeare: Collection = {
       { key: 'leadActor', label: 'Lead actor', placeholder: 'Adjoa Andoh', hint: '<name>' },
     ],
     notesPlaceholder: 'Standing, gallery, or any detail worth keeping.',
-    face: (f) => ({ place: f.venue || f.productionCompany || '', locale: f.city ?? '' }),
+    face: (f) => ({
+      place: f.venue || f.productionCompany || 'Venue unrecorded',
+      locale: f.city ?? '',
+    }),
     ledger: (f) => ({
       lead: f.productionCompany ?? '',
       meta: [venueLine(f), roleLine(f)].filter(Boolean).join(' · '),
@@ -187,5 +193,6 @@ export const shakespeare: Collection = {
     title: 'Showings',
     byItem: { label: 'What to see where', blurb: 'Pick a play, find a stage.' },
     byPlace: { label: 'Where to see what', blurb: 'Pick a city, see what is on.' },
+    file: 'productions.json',
   },
 }

@@ -4,8 +4,9 @@ import { useLayoutEffect, useReducer, useRef } from 'react'
 import { FindShowingLink } from '@/components/passport/FindShowingLink'
 import type { Item } from '@/engine/types'
 import type { Stamp } from '@/types/stamp'
-import { collection } from '@/collections'
-import { ITEMS } from '@/engine/items'
+import type { Collection } from '@/engine/types'
+import { useCollection } from '@/collections/context'
+import { itemsOf } from '@/engine/items'
 import { usePlaybook } from '@/hooks/usePlaybook'
 import { useStampLanding } from '@/hooks/useStampLanding'
 import { deriveMode, formatStampDate, statusLine } from '@/lib/stamps'
@@ -24,9 +25,10 @@ const pad = (n: number) => String(n).padStart(2, '0')
  * filled once that item has been attested, and the count beneath.
  */
 function CoverProgress() {
+  const collection = useCollection()
   const { stamps } = usePlaybook()
   const seen = new Set(stamps.map((s) => s.itemId))
-  const ordered = ITEMS
+  const ordered = itemsOf(collection)
   const count = ordered.filter((p) => seen.has(p.id)).length
   return (
     <div className="cover-progress">
@@ -43,7 +45,7 @@ function CoverProgress() {
 }
 
 export function CoverFace({ hint }: { hint?: string }) {
-  const { cover, Seal } = collection
+  const { cover, Seal } = useCollection()
   return (
     <div className="book-cover">
       <div className="book-cover-head">
@@ -68,7 +70,7 @@ export function CoverFace({ hint }: { hint?: string }) {
 /* ── Left leaf: the data page ──────────────────────────────────── */
 
 /** Machine-readable zone, built only from the item's own fields. */
-function mrzLines(item: Item): [string, string] {
+function mrzLines(collection: Collection, item: Item): [string, string] {
   const clean = (s: string) =>
     s
       .normalize('NFD')
@@ -160,11 +162,12 @@ function useRoomForLines(itemId: string) {
 }
 
 export function ItemDetailsPage({ item }: { item: Item }) {
-  const [l1, l2] = mrzLines(item)
+  const collection = useCollection()
+  const [l1, l2] = mrzLines(collection, item)
   const { leafRef, linesRef, fit } = useRoomForLines(item.id)
   return (
     <div className="page leaf leaf-left" ref={leafRef} data-fit={fit}>
-      <PageRunner page={item.pageNumber} total={ITEMS.length} />
+      <PageRunner page={item.pageNumber} />
       <div className="chrome-line thin" style={{ marginTop: 6 }} />
 
       <FitTitle as="h2" size="56px" style={{ margin: '22px 0 0' }}>
@@ -188,7 +191,11 @@ export function ItemDetailsPage({ item }: { item: Item }) {
       </div>
 
       <div className="leaf-scroll" ref={linesRef}>
-        <AnnotQuotes quotes={item.quotes ?? []} refs={item.quoteRefs} />
+        <AnnotQuotes
+          label={collection.vocab.quotesLabel}
+          quotes={item.quotes ?? []}
+          refs={item.quoteRefs}
+        />
       </div>
 
       <div className="mrz" aria-hidden>
@@ -210,6 +217,7 @@ export function ItemRegisterPage({
   onRecord: (itemId: string) => void
   onEdit: (stamp: Stamp) => void
 }) {
+  const collection = useCollection()
   const { stampsForItem } = usePlaybook()
   const stamps = stampsForItem(item.id)
   const mode = deriveMode(stamps)
@@ -251,14 +259,16 @@ export function ItemRegisterPage({
         {stamps.length === 0 ? (
           <div className="mono-tiny" style={{ padding: '8px 0 12px' }}>
             No {collection.vocab.visits} on record
-            <div style={{ marginTop: 10 }}>
-              <FindShowingLink itemId={item.id} />
-            </div>
+            {collection.showings && (
+              <div style={{ marginTop: 10 }}>
+                <FindShowingLink itemId={item.id} />
+              </div>
+            )}
           </div>
         ) : (
           <ol className="ledger">
             {stamps.map((s, i) => {
-              const row = collection.visit.ledger(s.fields)
+              const row = collection.visit.ledger(s.fields, item)
               return (
                 <li key={s.id}>
                   <button type="button" className="ledger-row" onClick={() => onEdit(s)}>
@@ -280,7 +290,7 @@ export function ItemRegisterPage({
         <div className="dotted" style={{ marginBottom: 8 }} />
         <div className="leaf-foot-row">
           <span className="mono-tiny" style={{ flex: 1, minWidth: 0 }}>
-            {statusLine(mode, stamps.length)}
+            {statusLine(collection, mode, stamps.length)}
           </span>
           <button
             type="button"

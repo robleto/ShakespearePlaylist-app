@@ -4,7 +4,7 @@ import Link from 'next/link'
  * stamped. Lands on that item's listings (or a "none yet" note). */
 export function FindShowingLink({ itemId }: { itemId: string }) {
   return (
-    <Link href={`/showings?play=${itemId}#play-${itemId}`} className="find-showing mono-cap">
+    <Link href={`/showings?item=${itemId}#item-${itemId}`} className="find-showing mono-cap">
       Find a showing →
     </Link>
   )
