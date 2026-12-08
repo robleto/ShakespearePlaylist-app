@@ -3,7 +3,8 @@
 import { useCallback, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { Stamp } from '@/types/stamp'
-import { PLAYS, getPlay } from '@/lib/plays'
+import { getItem, itemsOf } from '@/engine/items'
+import { useCollection } from '@/collections/context'
 import {
   type Location,
   locationHref,
@@ -13,10 +14,10 @@ import {
 } from '@/lib/navigation'
 import { usePageTurn } from '@/hooks/usePageTurn'
 import { StampSheet } from '@/components/passport/StampSheet'
-import { CoverFace, PlayDetailsPage, PlayRegisterPage } from './BookPages'
+import { CoverFace, ItemDetailsPage, ItemRegisterPage } from './BookPages'
 
 /*
- * Desktop edition: the playbook as a physical two-page book.
+ * Desktop edition: the passport as a physical two-page book.
  *
  * The route stays the source of truth (see usePageTurn), so keyboard
  * arrows, the index sheet and deep links all drive the same page turn.
@@ -31,27 +32,28 @@ import { CoverFace, PlayDetailsPage, PlayRegisterPage } from './BookPages'
  * revealed, so committing at animation end is seamless.
  */
 
-type SheetMode = { kind: 'new'; playId: string } | { kind: 'edit'; stamp: Stamp } | null
+type SheetMode = { kind: 'new'; itemId: string } | { kind: 'edit'; stamp: Stamp } | null
 
 export function DesktopBook() {
+  const collection = useCollection()
   const router = useRouter()
   const { shown, turn: flip, settledOn, finish } = usePageTurn()
   const [sheetMode, setSheetMode] = useState<SheetMode>(null)
 
-  const onRecord = useCallback((playId: string) => setSheetMode({ kind: 'new', playId }), [])
+  const onRecord = useCallback((itemId: string) => setSheetMode({ kind: 'new', itemId }), [])
   const onEdit = useCallback((stamp: Stamp) => setSheetMode({ kind: 'edit', stamp }), [])
   const closeSheet = useCallback(() => setSheetMode(null), [])
 
   function leftOf(loc: Location): React.ReactNode {
     if (loc.kind === 'cover') return null
-    const play = getPlay(loc.playId)
-    return play ? <PlayDetailsPage play={play} /> : null
+    const item = getItem(collection, loc.itemId)
+    return item ? <ItemDetailsPage item={item} /> : null
   }
   function rightOf(loc: Location): React.ReactNode {
     if (loc.kind === 'cover') return <CoverFace />
-    const play = getPlay(loc.playId)
-    if (!play) return <CoverFace />
-    return <PlayRegisterPage play={play} onRecord={onRecord} onEdit={onEdit} />
+    const item = getItem(collection, loc.itemId)
+    if (!item) return <CoverFace />
+    return <ItemRegisterPage item={item} onRecord={onRecord} onEdit={onEdit} />
   }
 
   const closed = settledOn.kind === 'cover'
@@ -62,9 +64,9 @@ export function DesktopBook() {
   const counter =
     settledOn.kind === 'cover'
       ? 'Cover'
-      : `${String(locationIndex(settledOn)).padStart(2, '0')} / ${PLAYS.length}`
+      : `${String(locationIndex(collection, settledOn)).padStart(2, '0')} / ${itemsOf(collection).length}`
 
-  const go = (loc: Location) => router.push(locationHref(loc))
+  const go = (loc: Location) => router.push(locationHref(collection, loc))
 
   return (
     <div className="desktop-book" aria-label="Passport">
@@ -74,7 +76,7 @@ export function DesktopBook() {
         <div className="book-half book-left">{baseLeft}</div>
         <div
           className="book-half book-right"
-          onClick={closed && !flip ? () => go(nextLocation(settledOn)) : undefined}
+          onClick={closed && !flip ? () => go(nextLocation(collection, settledOn)) : undefined}
         >
           {baseRight}
         </div>
@@ -104,7 +106,7 @@ export function DesktopBook() {
           type="button"
           className="book-nav prev"
           aria-label="Previous page"
-          onClick={() => go(prevLocation(settledOn))}
+          onClick={() => go(prevLocation(collection, settledOn))}
           hidden={closed}
         >
           <svg viewBox="0 0 16 16" aria-hidden>
@@ -115,7 +117,7 @@ export function DesktopBook() {
           type="button"
           className="book-nav next"
           aria-label={closed ? 'Open book' : 'Next page'}
-          onClick={() => go(nextLocation(settledOn))}
+          onClick={() => go(nextLocation(collection, settledOn))}
         >
           <svg viewBox="0 0 16 16" aria-hidden>
             <path d="m6 3 5 5-5 5" />

@@ -3,7 +3,7 @@ import { DesktopBook } from '@/components/book/DesktopBook'
 import { MobileBook } from '@/components/book/MobileBook'
 import { BookKeys } from '@/components/book/BookKeys'
 
-/* The passport: cover + one page per play. Showings live outside the
+/* The passport: cover + one page per item. Showings live outside the
  * book (see /showings) so the book only records what was seen. */
 export default function BookLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -14,7 +14,7 @@ export default function BookLayout({ children }: { children: React.ReactNode }) 
       </aside>
       <main className="page-stage" data-frost="thin">
         {/* The routes still render (SSR, 404s, metadata), but both
-            editions draw pages from play data so they can hold two
+            editions draw pages from item data so they can hold two
             locations on screen during a page turn. */}
         <div className="route-source" hidden>
           {children}

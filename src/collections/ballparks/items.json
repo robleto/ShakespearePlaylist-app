@@ -1,0 +1,622 @@
+[
+  {
+    "id": "oriole-park-at-camden-yards",
+    "serial": "BP-1992-BAL",
+    "pageNumber": 1,
+    "title": "Oriole Park at Camden Yards",
+    "subtitle": "Home of the Baltimore Orioles",
+    "category": "al-east",
+    "plate": null,
+    "altTitles": ["Camden Yards", "Oriole Park", "Baltimore Orioles", "Orioles"],
+    "quotes": ["The B&O Warehouse beyond right field", "Eutaw Street, open on game days"],
+    "attrs": {
+      "team": "Baltimore Orioles",
+      "teamCode": "BAL",
+      "location": "Baltimore, MD",
+      "opened": 1992,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 44970
+    }
+  },
+  {
+    "id": "fenway-park",
+    "serial": "BP-1912-BOS",
+    "pageNumber": 2,
+    "title": "Fenway Park",
+    "subtitle": "Home of the Boston Red Sox",
+    "category": "al-east",
+    "plate": null,
+    "altTitles": ["Fenway", "Boston Red Sox", "Red Sox"],
+    "quotes": [
+      "The Green Monster in left",
+      "Pesky's Pole in right",
+      "The lone red seat in the bleachers"
+    ],
+    "attrs": {
+      "team": "Boston Red Sox",
+      "teamCode": "BOS",
+      "location": "Boston, MA",
+      "opened": 1912,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 37755
+    }
+  },
+  {
+    "id": "yankee-stadium",
+    "serial": "BP-2009-NYY",
+    "pageNumber": 3,
+    "title": "Yankee Stadium",
+    "subtitle": "Home of the New York Yankees",
+    "category": "al-east",
+    "plate": null,
+    "altTitles": ["The Stadium", "New York Yankees", "Yankees"],
+    "quotes": ["Monument Park beyond center", "The frieze along the roofline"],
+    "attrs": {
+      "team": "New York Yankees",
+      "teamCode": "NYY",
+      "location": "Bronx, NY",
+      "opened": 2009,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 46537
+    }
+  },
+  {
+    "id": "tropicana-field",
+    "serial": "BP-1990-TB",
+    "pageNumber": 4,
+    "title": "Tropicana Field",
+    "subtitle": "Home of the Tampa Bay Rays",
+    "category": "al-east",
+    "plate": null,
+    "altTitles": ["The Trop", "Tampa Bay Rays", "Rays"],
+    "quotes": ["Catwalks ringing the tilted dome"],
+    "attrs": {
+      "team": "Tampa Bay Rays",
+      "teamCode": "TB",
+      "location": "St. Petersburg, FL",
+      "opened": 1990,
+      "roof": "dome",
+      "surface": "turf",
+      "capacity": 25000
+    }
+  },
+  {
+    "id": "rogers-centre",
+    "serial": "BP-1989-TOR",
+    "pageNumber": 5,
+    "title": "Rogers Centre",
+    "subtitle": "Home of the Toronto Blue Jays",
+    "category": "al-east",
+    "plate": null,
+    "altTitles": ["SkyDome", "Toronto Blue Jays", "Blue Jays"],
+    "quotes": ["The first fully retractable roof", "The CN Tower over the rim"],
+    "attrs": {
+      "team": "Toronto Blue Jays",
+      "teamCode": "TOR",
+      "location": "Toronto, ON",
+      "opened": 1989,
+      "roof": "retractable",
+      "surface": "turf",
+      "capacity": 39150
+    }
+  },
+  {
+    "id": "rate-field",
+    "serial": "BP-1991-CWS",
+    "pageNumber": 6,
+    "title": "Rate Field",
+    "subtitle": "Home of the Chicago White Sox",
+    "category": "al-central",
+    "plate": null,
+    "altTitles": [
+      "Guaranteed Rate Field",
+      "U.S. Cellular Field",
+      "new Comiskey Park",
+      "Chicago White Sox",
+      "White Sox"
+    ],
+    "quotes": ["The exploding scoreboard", "The outfield shower"],
+    "attrs": {
+      "team": "Chicago White Sox",
+      "teamCode": "CWS",
+      "location": "Chicago, IL",
+      "opened": 1991,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 40615
+    }
+  },
+  {
+    "id": "progressive-field",
+    "serial": "BP-1994-CLE",
+    "pageNumber": 7,
+    "title": "Progressive Field",
+    "subtitle": "Home of the Cleveland Guardians",
+    "category": "al-central",
+    "plate": null,
+    "altTitles": ["Jacobs Field", "The Jake", "Cleveland Guardians", "Guardians"],
+    "quotes": ["The 19-foot wall in left", "Heritage Park beyond center"],
+    "attrs": {
+      "team": "Cleveland Guardians",
+      "teamCode": "CLE",
+      "location": "Cleveland, OH",
+      "opened": 1994,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 34830
+    }
+  },
+  {
+    "id": "comerica-park",
+    "serial": "BP-2000-DET",
+    "pageNumber": 8,
+    "title": "Comerica Park",
+    "subtitle": "Home of the Detroit Tigers",
+    "category": "al-central",
+    "plate": null,
+    "altTitles": ["Comerica", "Detroit Tigers", "Tigers"],
+    "quotes": ["Tiger statues at the gates", "A Ferris wheel in the concourse"],
+    "attrs": {
+      "team": "Detroit Tigers",
+      "teamCode": "DET",
+      "location": "Detroit, MI",
+      "opened": 2000,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 41083
+    }
+  },
+  {
+    "id": "kauffman-stadium",
+    "serial": "BP-1973-KC",
+    "pageNumber": 9,
+    "title": "Kauffman Stadium",
+    "subtitle": "Home of the Kansas City Royals",
+    "category": "al-central",
+    "plate": null,
+    "altTitles": ["The K", "Royals Stadium", "Kansas City Royals", "Royals"],
+    "quotes": ["The fountains beyond the outfield", "The crown atop the scoreboard"],
+    "attrs": {
+      "team": "Kansas City Royals",
+      "teamCode": "KC",
+      "location": "Kansas City, MO",
+      "opened": 1973,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 37903
+    }
+  },
+  {
+    "id": "target-field",
+    "serial": "BP-2010-MIN",
+    "pageNumber": 10,
+    "title": "Target Field",
+    "subtitle": "Home of the Minnesota Twins",
+    "category": "al-central",
+    "plate": null,
+    "altTitles": ["Minnesota Twins", "Twins"],
+    "quotes": ["Minnie and Paul over center", "Minnesota limestone throughout"],
+    "attrs": {
+      "team": "Minnesota Twins",
+      "teamCode": "MIN",
+      "location": "Minneapolis, MN",
+      "opened": 2010,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 38544
+    }
+  },
+  {
+    "id": "daikin-park",
+    "serial": "BP-2000-HOU",
+    "pageNumber": 11,
+    "title": "Daikin Park",
+    "subtitle": "Home of the Houston Astros",
+    "category": "al-west",
+    "plate": null,
+    "altTitles": ["Minute Maid Park", "Enron Field", "Houston Astros", "Astros"],
+    "quotes": ["The locomotive above left field", "The Crawford Boxes"],
+    "attrs": {
+      "team": "Houston Astros",
+      "teamCode": "HOU",
+      "location": "Houston, TX",
+      "opened": 2000,
+      "roof": "retractable",
+      "surface": "grass",
+      "capacity": 41168
+    }
+  },
+  {
+    "id": "angel-stadium",
+    "serial": "BP-1966-LAA",
+    "pageNumber": 12,
+    "title": "Angel Stadium",
+    "subtitle": "Home of the Los Angeles Angels",
+    "category": "al-west",
+    "plate": null,
+    "altTitles": [
+      "The Big A",
+      "Angel Stadium of Anaheim",
+      "Edison Field",
+      "Los Angeles Angels",
+      "Angels"
+    ],
+    "quotes": ["The Big A, halo and all", "The rock pile in center"],
+    "attrs": {
+      "team": "Los Angeles Angels",
+      "teamCode": "LAA",
+      "location": "Anaheim, CA",
+      "opened": 1966,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 45517
+    }
+  },
+  {
+    "id": "sutter-health-park",
+    "serial": "BP-2000-ATH",
+    "pageNumber": 13,
+    "title": "Sutter Health Park",
+    "subtitle": "Home of the Athletics",
+    "category": "al-west",
+    "plate": null,
+    "altTitles": ["Raley Field", "Athletics", "A's"],
+    "quotes": ["A Triple-A park hosting the big club"],
+    "attrs": {
+      "team": "Athletics",
+      "teamCode": "ATH",
+      "location": "West Sacramento, CA",
+      "opened": 2000,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 14014
+    }
+  },
+  {
+    "id": "t-mobile-park",
+    "serial": "BP-1999-SEA",
+    "pageNumber": 14,
+    "title": "T-Mobile Park",
+    "subtitle": "Home of the Seattle Mariners",
+    "category": "al-west",
+    "plate": null,
+    "altTitles": ["Safeco Field", "Seattle Mariners", "Mariners"],
+    "quotes": ["A roof that covers but never encloses", "Train horns from the rail yard"],
+    "attrs": {
+      "team": "Seattle Mariners",
+      "teamCode": "SEA",
+      "location": "Seattle, WA",
+      "opened": 1999,
+      "roof": "retractable",
+      "surface": "grass",
+      "capacity": 47929
+    }
+  },
+  {
+    "id": "globe-life-field",
+    "serial": "BP-2020-TEX",
+    "pageNumber": 15,
+    "title": "Globe Life Field",
+    "subtitle": "Home of the Texas Rangers",
+    "category": "al-west",
+    "plate": null,
+    "altTitles": ["Texas Rangers", "Rangers"],
+    "quotes": ["A roof against the Texas summer"],
+    "attrs": {
+      "team": "Texas Rangers",
+      "teamCode": "TEX",
+      "location": "Arlington, TX",
+      "opened": 2020,
+      "roof": "retractable",
+      "surface": "turf",
+      "capacity": 40300
+    }
+  },
+  {
+    "id": "truist-park",
+    "serial": "BP-2017-ATL",
+    "pageNumber": 16,
+    "title": "Truist Park",
+    "subtitle": "Home of the Atlanta Braves",
+    "category": "nl-east",
+    "plate": null,
+    "altTitles": ["SunTrust Park", "Atlanta Braves", "Braves"],
+    "quotes": ["The Battery at the gates", "The Chop House in right"],
+    "attrs": {
+      "team": "Atlanta Braves",
+      "teamCode": "ATL",
+      "location": "Cumberland, GA",
+      "opened": 2017,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 41084
+    }
+  },
+  {
+    "id": "loandepot-park",
+    "serial": "BP-2012-MIA",
+    "pageNumber": 17,
+    "title": "loanDepot park",
+    "subtitle": "Home of the Miami Marlins",
+    "category": "nl-east",
+    "plate": null,
+    "altTitles": ["Marlins Park", "Miami Marlins", "Marlins"],
+    "quotes": ["The home run sculpture, now on the plaza", "A glass wall onto the skyline"],
+    "attrs": {
+      "team": "Miami Marlins",
+      "teamCode": "MIA",
+      "location": "Miami, FL",
+      "opened": 2012,
+      "roof": "retractable",
+      "surface": "turf",
+      "capacity": 37446
+    }
+  },
+  {
+    "id": "citi-field",
+    "serial": "BP-2009-NYM",
+    "pageNumber": 18,
+    "title": "Citi Field",
+    "subtitle": "Home of the New York Mets",
+    "category": "nl-east",
+    "plate": null,
+    "altTitles": ["New York Mets", "Mets"],
+    "quotes": ["The Jackie Robinson Rotunda", "The Home Run Apple"],
+    "attrs": {
+      "team": "New York Mets",
+      "teamCode": "NYM",
+      "location": "Queens, NY",
+      "opened": 2009,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 41922
+    }
+  },
+  {
+    "id": "citizens-bank-park",
+    "serial": "BP-2004-PHI",
+    "pageNumber": 19,
+    "title": "Citizens Bank Park",
+    "subtitle": "Home of the Philadelphia Phillies",
+    "category": "nl-east",
+    "plate": null,
+    "altTitles": ["The Bank", "Philadelphia Phillies", "Phillies"],
+    "quotes": ["The Liberty Bell in right-center", "Ashburn Alley"],
+    "attrs": {
+      "team": "Philadelphia Phillies",
+      "teamCode": "PHI",
+      "location": "Philadelphia, PA",
+      "opened": 2004,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 42792
+    }
+  },
+  {
+    "id": "nationals-park",
+    "serial": "BP-2008-WSH",
+    "pageNumber": 20,
+    "title": "Nationals Park",
+    "subtitle": "Home of the Washington Nationals",
+    "category": "nl-east",
+    "plate": null,
+    "altTitles": ["Washington Nationals", "Nationals"],
+    "quotes": ["The Presidents Race", "The Anacostia a block away"],
+    "attrs": {
+      "team": "Washington Nationals",
+      "teamCode": "WSH",
+      "location": "Washington, DC",
+      "opened": 2008,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 41339
+    }
+  },
+  {
+    "id": "wrigley-field",
+    "serial": "BP-1914-CHC",
+    "pageNumber": 21,
+    "title": "Wrigley Field",
+    "subtitle": "Home of the Chicago Cubs",
+    "category": "nl-central",
+    "plate": null,
+    "altTitles": ["Wrigley", "The Friendly Confines", "Chicago Cubs", "Cubs"],
+    "quotes": [
+      "Ivy on the outfield walls",
+      "The hand-turned scoreboard",
+      "Rooftops across Waveland and Sheffield"
+    ],
+    "attrs": {
+      "team": "Chicago Cubs",
+      "teamCode": "CHC",
+      "location": "Chicago, IL",
+      "opened": 1914,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 41649
+    }
+  },
+  {
+    "id": "great-american-ball-park",
+    "serial": "BP-2003-CIN",
+    "pageNumber": 22,
+    "title": "Great American Ball Park",
+    "subtitle": "Home of the Cincinnati Reds",
+    "category": "nl-central",
+    "plate": null,
+    "altTitles": ["GABP", "Cincinnati Reds", "Reds"],
+    "quotes": ["Riverboat smokestacks in center", "The Ohio River beyond"],
+    "attrs": {
+      "team": "Cincinnati Reds",
+      "teamCode": "CIN",
+      "location": "Cincinnati, OH",
+      "opened": 2003,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 43500
+    }
+  },
+  {
+    "id": "american-family-field",
+    "serial": "BP-2001-MIL",
+    "pageNumber": 23,
+    "title": "American Family Field",
+    "subtitle": "Home of the Milwaukee Brewers",
+    "category": "nl-central",
+    "plate": null,
+    "altTitles": ["Miller Park", "Milwaukee Brewers", "Brewers"],
+    "quotes": ["Bernie's slide in left", "A fan-shaped roof"],
+    "attrs": {
+      "team": "Milwaukee Brewers",
+      "teamCode": "MIL",
+      "location": "Milwaukee, WI",
+      "opened": 2001,
+      "roof": "retractable",
+      "surface": "grass",
+      "capacity": 41900
+    }
+  },
+  {
+    "id": "pnc-park",
+    "serial": "BP-2001-PIT",
+    "pageNumber": 24,
+    "title": "PNC Park",
+    "subtitle": "Home of the Pittsburgh Pirates",
+    "category": "nl-central",
+    "plate": null,
+    "altTitles": ["Pittsburgh Pirates", "Pirates"],
+    "quotes": ["The Clemente Bridge beyond the outfield", "The 21-foot wall in right"],
+    "attrs": {
+      "team": "Pittsburgh Pirates",
+      "teamCode": "PIT",
+      "location": "Pittsburgh, PA",
+      "opened": 2001,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 38747
+    }
+  },
+  {
+    "id": "busch-stadium",
+    "serial": "BP-2006-STL",
+    "pageNumber": 25,
+    "title": "Busch Stadium",
+    "subtitle": "Home of the St. Louis Cardinals",
+    "category": "nl-central",
+    "plate": null,
+    "altTitles": ["Busch", "St. Louis Cardinals", "Cardinals"],
+    "quotes": ["The Gateway Arch in view", "Ballpark Village across the street"],
+    "attrs": {
+      "team": "St. Louis Cardinals",
+      "teamCode": "STL",
+      "location": "St. Louis, MO",
+      "opened": 2006,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 44383
+    }
+  },
+  {
+    "id": "chase-field",
+    "serial": "BP-1998-ARI",
+    "pageNumber": 26,
+    "title": "Chase Field",
+    "subtitle": "Home of the Arizona Diamondbacks",
+    "category": "nl-west",
+    "plate": null,
+    "altTitles": ["Bank One Ballpark", "The BOB", "Arizona Diamondbacks", "Diamondbacks"],
+    "quotes": ["The swimming pool in right-center", "A dirt path from mound to plate"],
+    "attrs": {
+      "team": "Arizona Diamondbacks",
+      "teamCode": "ARI",
+      "location": "Phoenix, AZ",
+      "opened": 1998,
+      "roof": "retractable",
+      "surface": "turf",
+      "capacity": 48405
+    }
+  },
+  {
+    "id": "coors-field",
+    "serial": "BP-1995-COL",
+    "pageNumber": 27,
+    "title": "Coors Field",
+    "subtitle": "Home of the Colorado Rockies",
+    "category": "nl-west",
+    "plate": null,
+    "altTitles": ["Coors", "Colorado Rockies", "Rockies"],
+    "quotes": ["The purple row, a mile high", "The humidor"],
+    "attrs": {
+      "team": "Colorado Rockies",
+      "teamCode": "COL",
+      "location": "Denver, CO",
+      "opened": 1995,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 46897
+    }
+  },
+  {
+    "id": "dodger-stadium",
+    "serial": "BP-1962-LAD",
+    "pageNumber": 28,
+    "title": "Dodger Stadium",
+    "subtitle": "Home of the Los Angeles Dodgers",
+    "category": "nl-west",
+    "plate": null,
+    "altTitles": ["Chavez Ravine", "Los Angeles Dodgers", "Dodgers"],
+    "quotes": ["Hexagonal scoreboards", "The hills beyond the pavilions"],
+    "attrs": {
+      "team": "Los Angeles Dodgers",
+      "teamCode": "LAD",
+      "location": "Los Angeles, CA",
+      "opened": 1962,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 56000
+    }
+  },
+  {
+    "id": "petco-park",
+    "serial": "BP-2004-SD",
+    "pageNumber": 29,
+    "title": "Petco Park",
+    "subtitle": "Home of the San Diego Padres",
+    "category": "nl-west",
+    "plate": null,
+    "altTitles": ["Petco", "San Diego Padres", "Padres"],
+    "quotes": ["The Western Metal Supply Co. building", "The Park at the Park"],
+    "attrs": {
+      "team": "San Diego Padres",
+      "teamCode": "SD",
+      "location": "San Diego, CA",
+      "opened": 2004,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 40209
+    }
+  },
+  {
+    "id": "oracle-park",
+    "serial": "BP-2000-SF",
+    "pageNumber": 30,
+    "title": "Oracle Park",
+    "subtitle": "Home of the San Francisco Giants",
+    "category": "nl-west",
+    "plate": null,
+    "altTitles": ["AT&T Park", "SBC Park", "Pac Bell Park", "San Francisco Giants", "Giants"],
+    "quotes": ["McCovey Cove beyond right", "The giant glove and bottle in left"],
+    "attrs": {
+      "team": "San Francisco Giants",
+      "teamCode": "SF",
+      "location": "San Francisco, CA",
+      "opened": 2000,
+      "roof": "open",
+      "surface": "grass",
+      "capacity": 41265
+    }
+  }
+]

@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { deriveMode, formatRole, formatStampDate, formatVenue, toRenderData } from './stamps'
+import { deriveMode, formatStampDate, statusLine } from './stamps'
+import { roleLine, shakespeare } from '@/collections/shakespeare/collection'
+import { ballparks } from '@/collections/ballparks/collection'
+import { getItem } from '@/engine/items'
 import type { Stamp } from '@/types/stamp'
 
 const base: Stamp = {
   id: 's-1',
-  playId: 'hamlet',
+  itemId: 'hamlet',
   date: '2024-03-14',
-  productionCompany: 'Royal Shakespeare Co.',
-  venue: 'Barbican',
-  city: 'London',
+  fields: { productionCompany: 'Royal Shakespeare Co.', venue: 'Barbican', city: 'London' },
   createdAt: '2024-03-15T10:00:00.000Z',
+  updatedAt: '2024-03-15T10:00:00.000Z',
   source: 'manual',
 }
 
@@ -45,28 +47,28 @@ describe('stamps render helpers', () => {
     })
   })
 
-  describe('formatVenue', () => {
-    it('joins venue and city with " · "', () => {
-      expect(formatVenue({ venue: 'Barbican', city: 'London' })).toBe('Barbican · London')
+  describe('shakespeare visit text', () => {
+    const hamlet = getItem(shakespeare, 'hamlet')!
+    const face = (f: Stamp['fields']) => shakespeare.visit.face(f, hamlet)
+    const ledger = (f: Stamp['fields']) => shakespeare.visit.ledger(f, hamlet)
+
+    it('stamp face prefers venue, falls back to company', () => {
+      expect(face(base.fields)).toEqual({ place: 'Barbican', locale: 'London' })
+      expect(face({ productionCompany: 'RSC' })).toEqual({ place: 'RSC', locale: '' })
     })
 
-    it('omits empty fields', () => {
-      expect(formatVenue({ venue: 'Barbican', city: '' })).toBe('Barbican')
-      expect(formatVenue({ venue: '', city: 'London' })).toBe('London')
-    })
-  })
-
-  describe('formatRole', () => {
-    it('prefers director over leadActor', () => {
-      expect(formatRole({ director: 'Robert Icke', leadActor: 'X' })).toBe('Dir. Robert Icke')
+    it('ledger leads with company and joins venue, city, role', () => {
+      expect(ledger({ ...base.fields, director: 'Robert Icke' })).toEqual({
+        lead: 'Royal Shakespeare Co.',
+        meta: 'Barbican · London · Dir. Robert Icke',
+      })
+      expect(ledger({ venue: 'Barbican' })).toEqual({ lead: '', meta: 'Barbican' })
     })
 
-    it('falls back to lead actor when no director', () => {
-      expect(formatRole({ leadActor: 'Adjoa Andoh' })).toBe('Lead — Adjoa Andoh')
-    })
-
-    it('returns empty string when neither is set', () => {
-      expect(formatRole({})).toBe('')
+    it('role prefers director, then lead actor, else empty', () => {
+      expect(roleLine({ director: 'Robert Icke', leadActor: 'X' })).toBe('Dir. Robert Icke')
+      expect(roleLine({ leadActor: 'Adjoa Andoh' })).toBe('Lead — Adjoa Andoh')
+      expect(roleLine({})).toBe('')
     })
   })
 
@@ -86,12 +88,11 @@ describe('stamps render helpers', () => {
     it('nodata when every stamp is empty across all fields', () => {
       const empty: Stamp = {
         id: 's-empty',
-        playId: 'hamlet',
+        itemId: 'hamlet',
         date: '',
-        productionCompany: '',
-        venue: '',
-        city: '',
+        fields: {},
         createdAt: '2024-03-15T10:00:00.000Z',
+        updatedAt: '2024-03-15T10:00:00.000Z',
         source: 'manual',
       }
       expect(deriveMode([empty])).toBe('nodata')
@@ -104,34 +105,42 @@ describe('stamps render helpers', () => {
     it('stamped when only the date is filled (year-only counts)', () => {
       const yearOnly: Stamp = {
         id: 's-year',
-        playId: 'hamlet',
+        itemId: 'hamlet',
         date: '2023',
-        productionCompany: '',
-        venue: '',
-        city: '',
+        fields: {},
         createdAt: '2024-03-15T10:00:00.000Z',
+        updatedAt: '2024-03-15T10:00:00.000Z',
         source: 'manual',
       }
       expect(deriveMode([yearOnly])).toBe('stamped')
     })
   })
 
-  describe('toRenderData', () => {
-    it('first stamp renders as circle, subsequent as rect', () => {
-      const out = toRenderData([base, { ...base, id: 's-2' }, { ...base, id: 's-3' }])
-      expect(out.map((s) => s.kind)).toEqual(['circle', 'rect', 'rect'])
+  describe('statusLine', () => {
+    it('uses the collection visit nouns', () => {
+      expect(statusLine(shakespeare, 'unstamped', 0)).toBe('STATUS · AWAITING INSPECTION')
+      expect(statusLine(shakespeare, 'stamped', 1)).toBe('STATUS · ATTESTED · 01 VIEWING')
+      expect(statusLine(shakespeare, 'multi', 3)).toBe('STATUS · ATTESTED · 03 VIEWINGS')
+      expect(statusLine(ballparks, 'multi', 2)).toBe('STATUS · ATTESTED · 02 GAMES')
+    })
+  })
+
+  describe('ballparks visit text', () => {
+    const fenway = getItem(ballparks, 'fenway-park')!
+
+    it('stamp face heads with the opponent, else the home club', () => {
+      expect(ballparks.visit.face({ opponent: 'New York Yankees' }, fenway)).toEqual({
+        place: 'vs. New York Yankees',
+        locale: 'Boston, MA',
+      })
+      expect(ballparks.visit.face({}, fenway).place).toBe('Boston Red Sox')
     })
 
-    it('packs venue + city and formats date', () => {
-      const [out] = toRenderData([base])
-      expect(out.venue).toBe('Barbican · London')
-      expect(out.date).toBe('14·MAR·2024')
-      expect(out.company).toBe('Royal Shakespeare Co.')
-    })
-
-    it('preserves stamp id for editing', () => {
-      const [out] = toRenderData([base])
-      expect(out.id).toBe('s-1')
+    it('ledger leads with the opponent and joins score and seats', () => {
+      expect(
+        ballparks.visit.ledger({ opponent: 'Orioles', score: 'W 5–3', seats: 'Sec 42' }, fenway)
+      ).toEqual({ lead: 'vs. Orioles', meta: 'W 5–3 · Sec 42' })
+      expect(ballparks.visit.ledger({}, fenway)).toEqual({ lead: '', meta: '' })
     })
   })
 })

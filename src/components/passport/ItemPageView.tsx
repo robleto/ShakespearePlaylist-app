@@ -2,12 +2,13 @@
 
 import { useState } from 'react'
 import type { Stamp } from '@/types/stamp'
-import type { Play } from '@/types/play'
+import type { Item } from '@/engine/types'
+import { useCollection } from '@/collections/context'
 import { usePlaybook } from '@/hooks/usePlaybook'
 import { deriveMode, statusLine } from '@/lib/stamps'
 import { useStampLanding } from '@/hooks/useStampLanding'
 import { PageRunner } from './PageRunner'
-import { PlayPlate } from './PlayPlate'
+import { ItemPlate } from './ItemPlate'
 import { SpecBlock } from './SpecBlock'
 import { AnnotQuotes } from './AnnotQuotes'
 import { FitTitle } from './FitTitle'
@@ -16,11 +17,12 @@ import { StampOverlay } from './StampOverlay'
 import { StampSheet } from './StampSheet'
 import { StampCluster } from '@/components/book/StampCluster'
 
-type SheetMode = { kind: 'new'; playId: string } | { kind: 'edit'; stamp: Stamp } | null
+type SheetMode = { kind: 'new'; itemId: string } | { kind: 'edit'; stamp: Stamp } | null
 
-export function PlayPageView({ play }: { play: Play }) {
-  const { stampsForPlay } = usePlaybook()
-  const stamps = stampsForPlay(play.id)
+export function ItemPageView({ item }: { item: Item }) {
+  const collection = useCollection()
+  const { stampsForItem } = usePlaybook()
+  const stamps = stampsForItem(item.id)
   const mode = deriveMode(stamps)
   const [sheetMode, setSheetMode] = useState<SheetMode>(null)
 
@@ -31,7 +33,7 @@ export function PlayPageView({ play }: { play: Play }) {
     if (target) setSheetMode({ kind: 'edit', stamp: target })
   }
 
-  const statusText = statusLine(mode, stamps.length)
+  const statusText = statusLine(collection, mode, stamps.length)
 
   return (
     <>
@@ -44,14 +46,14 @@ export function PlayPageView({ play }: { play: Play }) {
           flexDirection: 'column',
         }}
       >
-        <PageRunner page={play.pageNumber} />
+        <PageRunner page={item.pageNumber} />
         <div className="chrome-line thin" style={{ marginTop: 6 }} />
 
         <FitTitle size="46px * var(--pp-title-k, 1)" style={{ margin: '14px 0 0' }}>
-          {play.title}
+          {item.title}
         </FitTitle>
         <div className="play-sub" style={{ fontSize: 16, marginTop: 2 }}>
-          {play.subtitle}
+          {item.subtitle}
         </div>
 
         {/* The stamp area is the one block that yields on a short
@@ -69,17 +71,17 @@ export function PlayPageView({ play }: { play: Play }) {
             overflow: 'visible',
           }}
         >
-          {/* The plate lives inside the stamps once the play is attested,
+          {/* The plate lives inside the stamps once the item is attested,
               so it shows exactly once: on the bare page while awaiting,
               in ink on every stamp after. */}
           {mode === 'unstamped' ? (
             <>
-              <PlayPlate play={play} />
-              <StampOverlay mode={mode} stamps={[]} onEdit={openEdit} landingId={landingId} />
+              <ItemPlate item={item} />
+              <StampOverlay />
             </>
           ) : (
             <StampCluster
-              play={play}
+              item={item}
               stamps={stamps}
               landingId={landingId}
               onEdit={(s) => openEdit(s.id)}
@@ -90,7 +92,7 @@ export function PlayPageView({ play }: { play: Play }) {
 
         <div className="dotted" style={{ margin: '2px 0 10px' }} />
 
-        <SpecBlock play={play} />
+        <SpecBlock item={item} />
 
         <div className="dotted" style={{ margin: '10px 0' }} />
 
@@ -98,12 +100,16 @@ export function PlayPageView({ play }: { play: Play }) {
             remains and scrolls internally if it overflows. Keeps the
             page-as-leaf bounded; user scrolls the section, not the leaf. */}
         <div className="pp-lines">
-          {mode === 'unstamped' && (
+          {mode === 'unstamped' && collection.showings && (
             <div style={{ marginBottom: 10 }}>
-              <FindShowingLink playId={play.id} />
+              <FindShowingLink itemId={item.id} />
             </div>
           )}
-          <AnnotQuotes quotes={play.notableLines} refs={play.notableLineRefs} />
+          <AnnotQuotes
+            label={collection.vocab.quotesLabel}
+            quotes={item.quotes ?? []}
+            refs={item.quoteRefs}
+          />
         </div>
 
         {/* footer status + record affordance — fixed at the bottom of
@@ -124,9 +130,9 @@ export function PlayPageView({ play }: { play: Play }) {
             </span>
             <button
               type="button"
-              onClick={() => setSheetMode({ kind: 'new', playId: play.id })}
+              onClick={() => setSheetMode({ kind: 'new', itemId: item.id })}
               className="mono-cap"
-              aria-label="Record viewing"
+              aria-label={`Record ${collection.vocab.visit}`}
               style={{
                 fontSize: 8.5,
                 letterSpacing: '0.2em',

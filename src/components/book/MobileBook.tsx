@@ -2,16 +2,17 @@
 
 import { useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { getPlay } from '@/lib/plays'
+import { getItem } from '@/engine/items'
+import { useCollection } from '@/collections/context'
 import { type Location, locationHref, nextLocation, prevLocation } from '@/lib/navigation'
 import { usePageTurn } from '@/hooks/usePageTurn'
-import { PlayPageView } from '@/components/passport/PlayPageView'
+import { ItemPageView } from '@/components/passport/ItemPageView'
 import { CoverFace } from './BookPages'
 
 /*
  * Phone edition: the same passport, one page at a time.
  *
- * The closed cover is the home screen. Each play is a single leaf in
+ * The closed cover is the home screen. Each item is a single leaf in
  * the phone layout. Pages turn about the left edge, like a passport
  * held in one hand:
  *
@@ -27,19 +28,20 @@ import { CoverFace } from './BookPages'
 const SWIPE_COMMIT = 56
 
 export function MobileBook() {
+  const collection = useCollection()
   const router = useRouter()
   const { shown, turn, settledOn, finish } = usePageTurn()
   // Start point plus the last point seen, so a gesture the browser
   // cancels mid-way (touchcancel, no touchend) can still be judged.
   const touch = useRef<{ x: number; y: number; lx: number; ly: number } | null>(null)
 
-  const go = (loc: Location) => router.push(locationHref(loc))
+  const go = (loc: Location) => router.push(locationHref(collection, loc))
 
   function pageFor(loc: Location): React.ReactNode {
-    if (loc.kind === 'play') {
-      const play = getPlay(loc.playId)
-      if (play) {
-        return <PlayPageView play={play} />
+    if (loc.kind === 'item') {
+      const item = getItem(collection, loc.itemId)
+      if (item) {
+        return <ItemPageView item={item} />
       }
     }
     return <CoverFace hint="Tap to open" />
@@ -71,7 +73,7 @@ export function MobileBook() {
     const dx = endX - start.x
     const dy = endY - start.y
     if (Math.abs(dx) < SWIPE_COMMIT || Math.abs(dx) < Math.abs(dy) * 1.2) return
-    go(dx < 0 ? nextLocation(settledOn) : prevLocation(settledOn))
+    go(dx < 0 ? nextLocation(collection, settledOn) : prevLocation(collection, settledOn))
   }
   function onTouchEnd(e: React.TouchEvent) {
     judge(e.changedTouches[0].clientX, e.changedTouches[0].clientY)
@@ -86,7 +88,7 @@ export function MobileBook() {
         type="button"
         aria-label="Previous page"
         className="edge-zone left"
-        onClick={() => go(prevLocation(settledOn))}
+        onClick={() => go(prevLocation(collection, settledOn))}
       >
         <span className="hint">‹</span>
       </button>
@@ -94,7 +96,7 @@ export function MobileBook() {
         type="button"
         aria-label="Next page"
         className="edge-zone right"
-        onClick={() => go(nextLocation(settledOn))}
+        onClick={() => go(nextLocation(collection, settledOn))}
       >
         <span className="hint">›</span>
       </button>
@@ -109,7 +111,7 @@ export function MobileBook() {
       >
         <div
           className="mb-page"
-          onClick={closed && !turn ? () => go(nextLocation(settledOn)) : undefined}
+          onClick={closed && !turn ? () => go(nextLocation(collection, settledOn)) : undefined}
         >
           {pageFor(base)}
         </div>

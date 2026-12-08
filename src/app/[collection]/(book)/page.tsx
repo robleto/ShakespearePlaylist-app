@@ -1,11 +1,30 @@
 import Link from 'next/link'
-import { PLAYS } from '@/lib/plays'
-import { HOLDER } from '@/lib/holder'
-import { PlaybookSeal } from '@/components/passport/PlaybookSeal'
+import { Fragment } from 'react'
+import { notFound } from 'next/navigation'
+import { getCollection } from '@/collections'
+import { itemsOf } from '@/engine/items'
+import { itemHref } from '@/lib/navigation'
 import { ProgressBadge } from '@/components/passport/ProgressBadge'
 
-export default function CoverPage() {
-  const firstPlay = PLAYS[0]
+/** Lines joined with <br />, as the cover's stacked blocks print them. */
+function Lines({ lines }: { lines: string[] }) {
+  return (
+    <>
+      {lines.map((line, i) => (
+        <Fragment key={i}>
+          {i > 0 && <br />}
+          {line}
+        </Fragment>
+      ))}
+    </>
+  )
+}
+
+export default function CoverPage({ params }: { params: { collection: string } }) {
+  const c = getCollection(params.collection)
+  if (!c) notFound()
+  const items = itemsOf(c)
+  const { site, routeCover, Seal } = c
   return (
     <div
       className="page"
@@ -40,20 +59,20 @@ export default function CoverPage() {
             letterSpacing: '.28em',
           }}
         >
-          · PASSPORT OF VIEWING ·
+          {routeCover.kicker}
         </div>
 
         <h1 className="play-title" style={{ fontSize: 46, lineHeight: 0.9, margin: 0 }}>
-          Shakespeare
+          {site.mark[0]}
           <br />
-          <span style={{ fontStyle: 'italic', fontWeight: 400 }}>Productions</span>
+          <span style={{ fontStyle: 'italic', fontWeight: 400 }}>{site.mark[1]}</span>
         </h1>
         <div className="play-sub" style={{ fontSize: 13, marginTop: 6, padding: '0 12px' }}>
-          An Inventory of Productions Attended Live
+          {routeCover.tagline}
         </div>
 
         <div style={{ margin: '20px 0 18px' }}>
-          <PlaybookSeal size={120} />
+          <Seal size={120} />
         </div>
 
         <div
@@ -66,10 +85,7 @@ export default function CoverPage() {
             lineHeight: 1.5,
           }}
         >
-          AFTER MR. WILLIAM SHAKESPEARES
-          <br />
-          COMEDIES, HISTORIES &amp; TRAGEDIES
-          <br />· LONDON · ANNO MDCXXIII ·
+          <Lines lines={routeCover.colophon} />
         </div>
 
         <div
@@ -82,48 +98,7 @@ export default function CoverPage() {
             color: 'var(--ink-soft)',
           }}
         >
-          A page is attested when its play has been seen in performance.
-          <br />
-          The completed book is the artifact.
-        </div>
-      </div>
-
-      {/* holder block */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'baseline',
-          gap: 10,
-          padding: '10px 0',
-          borderTop: '1px solid var(--ink)',
-          borderBottom: '1px solid var(--ink)',
-        }}
-      >
-        <div style={{ minWidth: 0 }}>
-          <div className="mono-tiny" style={{ fontSize: 7 }}>
-            HOLDER
-          </div>
-          <div
-            className="play-title"
-            style={{
-              fontSize: 18,
-              margin: '2px 0 0',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-            }}
-          >
-            {HOLDER.name}
-          </div>
-        </div>
-        <div style={{ textAlign: 'right', minWidth: 0 }}>
-          <div className="mono-tiny" style={{ fontSize: 7 }}>
-            ISSUED
-          </div>
-          <div className="f-mono" style={{ fontSize: 11, marginTop: 2 }}>
-            {HOLDER.issued}
-          </div>
+          <Lines lines={routeCover.rule} />
         </div>
       </div>
 
@@ -137,9 +112,9 @@ export default function CoverPage() {
           gap: 6,
         }}
       >
-        <ProgressBadge total={PLAYS.length} />
+        <ProgressBadge total={items.length} />
         <Link
-          href={`/play/${firstPlay.id}`}
+          href={itemHref(c, items[0].id)}
           className="mono-cap"
           style={{
             color: 'var(--vermilion)',

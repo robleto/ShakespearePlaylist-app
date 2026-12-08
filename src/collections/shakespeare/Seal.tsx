@@ -3,7 +3,7 @@
  * lines + xxxix mark + footlight dots + circumscript and registry
  * crosses. Uses currentColor so it inherits ink/paper inversion.
  */
-export function PlaybookSeal({ size = 120 }: { size?: number }) {
+export function Seal({ size = 120 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 120 120" style={{ color: 'var(--ink)' }}>
       <circle cx="60" cy="60" r="58" fill="none" stroke="currentColor" strokeWidth="1.5" />

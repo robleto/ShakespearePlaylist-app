@@ -1,7 +1,7 @@
-import type { Play } from '@/types/play'
+import type { Item } from '@/engine/types'
 
-export function PlayPlate({ play, withTicks = true }: { play: Play; withTicks?: boolean }) {
-  if (!play.plate) {
+export function ItemPlate({ item, withTicks = true }: { item: Item; withTicks?: boolean }) {
+  if (!item.plate) {
     return <div className="plate placeholder">PLATE · TO BE COMMISSIONED</div>
   }
   return (
@@ -15,7 +15,7 @@ export function PlayPlate({ play, withTicks = true }: { play: Play; withTicks?: 
         </>
       )}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={play.plate} alt={play.title} />
+      <img src={item.plate} alt={item.title} />
     </div>
   )
 }

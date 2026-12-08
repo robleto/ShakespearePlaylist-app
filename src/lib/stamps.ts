@@ -1,16 +1,7 @@
 import type { Stamp } from '@/types/stamp'
+import type { Collection } from '@/engine/types'
 
 export type StampMode = 'unstamped' | 'stamped' | 'multi' | 'nodata'
-export type StampKind = 'circle' | 'rect' | 'premiere'
-
-export type StampRenderData = {
-  id: string
-  kind: StampKind
-  company: string
-  venue: string
-  date: string
-  role: string
-}
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
 
@@ -40,32 +31,12 @@ export function formatStampDate(iso: string): string {
   return iso
 }
 
-/** "Barbican · London" from venue + city. */
-export function formatVenue(stamp: Pick<Stamp, 'venue' | 'city'>): string {
-  return [stamp.venue, stamp.city].filter(Boolean).join(' · ')
-}
-
-/** "Dir. Robert Icke" or "Lead — Adjoa Andoh"; empty if neither. */
-export function formatRole(stamp: Pick<Stamp, 'director' | 'leadActor'>): string {
-  if (stamp.director) return `Dir. ${stamp.director}`
-  if (stamp.leadActor) return `Lead — ${stamp.leadActor}`
-  return ''
-}
-
-/** A stamp is "documented" if it carries any substantive field. An empty
+/** A stamp is "documented" if it carries any substantive detail. An empty
  * attestation — the user said "I saw it" without filling anything in —
  * renders as the seen-nodata mark.
  */
 function isDocumented(s: Stamp): boolean {
-  return !!(
-    s.date ||
-    s.productionCompany ||
-    s.venue ||
-    s.city ||
-    s.director ||
-    s.leadActor ||
-    s.notes
-  )
+  return !!(s.date || s.notes || Object.values(s.fields).some(Boolean))
 }
 
 export function deriveMode(stamps: Stamp[]): StampMode {
@@ -75,31 +46,13 @@ export function deriveMode(stamps: Stamp[]): StampMode {
   return 'multi'
 }
 
-/**
- * v1 kind picker: first stamp on a play renders as a "circle" (official
- * viewing); subsequent stamps render as "rect". Premiere variant is not
- * picked automatically — leave it for explicit user marking later.
- */
-function kindForIndex(i: number): StampKind {
-  return i === 0 ? 'circle' : 'rect'
-}
-
-/** Convert persisted stamps into the shape Stamp components consume. */
-export function toRenderData(stamps: Stamp[]): StampRenderData[] {
-  return stamps.map((s, i) => ({
-    id: s.id,
-    kind: kindForIndex(i),
-    company: s.productionCompany,
-    venue: formatVenue(s),
-    date: formatStampDate(s.date),
-    role: formatRole(s),
-  }))
-}
-
-/** Registry status line shown at the foot of a play page. */
-export function statusLine(mode: StampMode, count: number): string {
+/** Registry status line shown at the foot of an item page. */
+export function statusLine(c: Collection, mode: StampMode, count: number): string {
+  const { visit, visits } = c.vocab
   if (mode === 'unstamped') return 'STATUS · AWAITING INSPECTION'
   if (mode === 'nodata') return 'STATUS · ATTESTED · UNDOCUMENTED'
-  if (mode === 'multi') return `STATUS · ATTESTED · ${String(count).padStart(2, '0')} VIEWINGS`
-  return 'STATUS · ATTESTED · 01 VIEWING'
+  if (mode === 'multi') {
+    return `STATUS · ATTESTED · ${String(count).padStart(2, '0')} ${visits.toUpperCase()}`
+  }
+  return `STATUS · ATTESTED · 01 ${visit.toUpperCase()}`
 }

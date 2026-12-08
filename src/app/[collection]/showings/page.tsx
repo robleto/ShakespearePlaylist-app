@@ -1,32 +1,36 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import type { Collection } from '@/engine/types'
 import type { Production } from '@/types/production'
 import { allProductions } from '@/lib/productions'
-import { PLAYS, getPlay } from '@/lib/plays'
+import { getCollection } from '@/collections'
+import { getItem, itemsOf } from '@/engine/items'
+import { itemHref } from '@/lib/navigation'
 import { ProductionRow } from '@/components/showings/ProductionRow'
 
-export const metadata: Metadata = { title: 'Showings · Shakespeare Productions' }
+type Params = { collection: string }
+
+export function generateMetadata({ params }: { params: Params }): Metadata {
+  const c = getCollection(params.collection)
+  return c?.showings ? { title: `${c.showings.title} · ${c.site.name}` } : {}
+}
 export const dynamic = 'force-dynamic' // "now playing" depends on today's date
 
 type View = 'what' | 'where'
 
-const TABS: { key: View; label: string; blurb: string }[] = [
-  { key: 'what', label: 'What to see where', blurb: 'Pick a play, find a stage.' },
-  { key: 'where', label: 'Where to see what', blurb: 'Pick a city, see what is on.' },
-]
-
 type Group = { key: string; title: string; items: Production[] }
 
-function byPlay(list: Production[]): Group[] {
-  const order = new Map(PLAYS.map((p, i) => [p.id, i]))
+function byItem(c: Collection, list: Production[]): Group[] {
+  const order = new Map(itemsOf(c).map((p, i) => [p.id, i]))
   const groups = new Map<string, Production[]>()
-  for (const p of list) groups.set(p.playId, [...(groups.get(p.playId) ?? []), p])
+  for (const p of list) groups.set(p.itemId, [...(groups.get(p.itemId) ?? []), p])
   return Array.from(groups.entries())
     .sort(([a], [b]) => (order.get(a) ?? 99) - (order.get(b) ?? 99))
-    .map(([id, items]) => ({ key: id, title: getPlay(id)?.title ?? id, items }))
+    .map(([id, items]) => ({ key: id, title: getItem(c, id)?.title ?? id, items }))
 }
 
-function byPlace(list: Production[]): Group[] {
+function byPlace(_c: Collection, list: Production[]): Group[] {
   const groups = new Map<string, Production[]>()
   for (const p of list) groups.set(p.city, [...(groups.get(p.city) ?? []), p])
   return Array.from(groups.entries())
@@ -35,11 +39,13 @@ function byPlace(list: Production[]): Group[] {
 }
 
 function Groups({
+  c,
   groups,
   view,
   muted,
   focus,
 }: {
+  c: Collection
   groups: Group[]
   view: View
   muted?: boolean
@@ -50,19 +56,19 @@ function Groups({
       {groups.map((g) => (
         <section
           key={g.key}
-          id={view === 'what' ? `play-${g.key}` : undefined}
+          id={view === 'what' ? `item-${g.key}` : undefined}
           className={view === 'what' && g.key === focus ? 'sh-group is-focus' : 'sh-group'}
         >
           <h3 className="sh-group-title">
-            {view === 'what' ? <Link href={`/play/${g.key}`}>{g.title}</Link> : g.title}
+            {view === 'what' ? <Link href={itemHref(c, g.key)}>{g.title}</Link> : g.title}
           </h3>
           <ul className="sh-list">
             {g.items.map((p, i) => (
               <ProductionRow
-                key={`${p.playId}-${p.venue}-${i}`}
+                key={`${p.itemId}-${p.venue}-${i}`}
                 production={p}
                 lead={
-                  view === 'what' ? p.productionCompany : (getPlay(p.playId)?.title ?? p.playId)
+                  view === 'what' ? p.productionCompany : (getItem(c, p.itemId)?.title ?? p.itemId)
                 }
                 sub={
                   view === 'what' ? `${p.venue} · ${p.city}` : `${p.productionCompany} · ${p.venue}`
@@ -77,28 +83,37 @@ function Groups({
 }
 
 export default function ShowingsPage({
+  params,
   searchParams,
 }: {
-  searchParams: { view?: string; play?: string }
+  params: Params
+  searchParams: { view?: string; item?: string }
 }) {
+  const c = getCollection(params.collection)
+  const showings = c?.showings
+  if (!c || !showings) notFound()
+  const tabs: { key: View; label: string; blurb: string }[] = [
+    { key: 'what', ...showings.byItem },
+    { key: 'where', ...showings.byPlace },
+  ]
   const view: View = searchParams.view === 'where' ? 'where' : 'what'
   const today = new Date().toISOString().slice(0, 10)
-  const all = allProductions()
+  const all = allProductions(showings.file)
   const current = all.filter((p) => p.endDate >= today)
   const closed = all.filter((p) => p.endDate < today).reverse()
-  const group = view === 'what' ? byPlay : byPlace
-  const tab = TABS.find((t) => t.key === view)!
-  const askedFor = searchParams.play ? getPlay(searchParams.play) : undefined
-  const unlisted = askedFor && !all.some((p) => p.playId === askedFor.id)
+  const group = (list: Production[]) => (view === 'what' ? byItem : byPlace)(c, list)
+  const tab = tabs.find((t) => t.key === view)!
+  const askedFor = searchParams.item ? getItem(c, searchParams.item) : undefined
+  const unlisted = askedFor && !all.some((p) => p.itemId === askedFor.id)
 
   return (
     <main className="showings">
       <header className="sh-head">
-        <div className="mono-cap sh-kicker">Showings</div>
+        <div className="mono-cap sh-kicker">{showings.title}</div>
         <h1 className="play-title sh-title">{tab.label}</h1>
         <p className="play-sub sh-blurb">{tab.blurb}</p>
         <nav className="sh-tabs" aria-label="Showings view">
-          {TABS.map((t) => (
+          {tabs.map((t) => (
             <Link
               key={t.key}
               href={t.key === 'what' ? '/showings' : `/showings?view=${t.key}`}
@@ -122,7 +137,7 @@ export default function ShowingsPage({
         <span>{String(current.length).padStart(2, '0')}</span>
       </h2>
       {current.length ? (
-        <Groups groups={group(current)} view={view} focus={askedFor?.id} />
+        <Groups c={c} groups={group(current)} view={view} focus={askedFor?.id} />
       ) : (
         <p className="mono-tiny sh-empty">No productions on record yet</p>
       )}
@@ -133,7 +148,7 @@ export default function ShowingsPage({
             <span>Recently closed</span>
             <span>{String(closed.length).padStart(2, '0')}</span>
           </h2>
-          <Groups groups={group(closed)} view={view} focus={askedFor?.id} muted />
+          <Groups c={c} groups={group(closed)} view={view} focus={askedFor?.id} muted />
         </>
       )}
     </main>

@@ -5,18 +5,16 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { IndexSheet } from './IndexSheet'
 import { ChatSheet } from './ChatSheet'
-
-function currentPlayIdFromPath(pathname: string | null): string | undefined {
-  if (pathname?.startsWith('/play/')) return pathname.slice('/play/'.length)
-  return undefined
-}
+import { isCoverPath, itemIdFromPath } from '@/lib/navigation'
+import { useCollection } from '@/collections/context'
 
 export function AppChrome() {
   const [indexOpen, setIndexOpen] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
+  const collection = useCollection()
   const pathname = usePathname()
-  const onCover = pathname === '/'
-  const currentPlayId = currentPlayIdFromPath(pathname)
+  const onCover = isCoverPath(collection, pathname)
+  const currentItemId = itemIdFromPath(collection, pathname)
 
   return (
     <>
@@ -89,7 +87,7 @@ export function AppChrome() {
       <IndexSheet
         open={indexOpen}
         onClose={() => setIndexOpen(false)}
-        currentPlayId={currentPlayId}
+        currentItemId={currentItemId}
       />
       <ChatSheet open={chatOpen} onClose={() => setChatOpen(false)} />
     </>

@@ -3,8 +3,11 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { StampDraft } from '@/types/stamp'
+import type { VisitFields } from '@/engine/types'
+import { cleanFields } from '@/lib/playbook-storage'
 import { usePlaybook } from '@/hooks/usePlaybook'
-import { getPlay } from '@/lib/plays'
+import { getItem } from '@/engine/items'
+import { useCollection } from '@/collections/context'
 import type { ChatRouteResponse, ClarifyAIResponse, ExtractedAIResponse } from '@/lib/chat-schema'
 
 type Phase =
@@ -15,6 +18,7 @@ type Phase =
   | { kind: 'error'; message: string; sourceText: string }
 
 export function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const collection = useCollection()
   const { addStamp } = usePlaybook()
   const [text, setText] = useState('')
   const [phase, setPhase] = useState<Phase>({ kind: 'input' })
@@ -50,14 +54,14 @@ export function ChatSheet({ open, onClose }: { open: boolean; onClose: () => voi
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: userText, todayISO: todayISO() }),
+        body: JSON.stringify({ collection: collection.id, text: userText, todayISO: todayISO() }),
       })
       const body = (await res.json()) as ChatRouteResponse
       if (body.kind === 'extracted') {
-        if (!getPlay(body.data.playId)) {
+        if (!getItem(collection, body.data.itemId)) {
           setPhase({
             kind: 'error',
-            message: `The model picked an unknown play id ("${body.data.playId}"). Try rewording.`,
+            message: `The model picked an unknown ${collection.vocab.item} id ("${body.data.itemId}"). Try rewording.`,
             sourceText: userText,
           })
           return
@@ -78,7 +82,7 @@ export function ChatSheet({ open, onClose }: { open: boolean; onClose: () => voi
   }
 
   function pickClarification(choice: string, sourceText: string) {
-    void send(`${sourceText}\n\n(For the play, I mean: ${choice}.)`)
+    void send(`${sourceText}\n\n(For the ${collection.vocab.item}, I mean: ${choice}.)`)
   }
 
   return createPortal(
@@ -233,11 +237,13 @@ function InputView({
   setText: (s: string) => void
   onSend: () => void
 }) {
+  const collection = useCollection()
   return (
     <div>
       <p className="mono-tiny" style={{ marginBottom: 8, lineHeight: 1.5, fontSize: 9 }}>
-        Type a sentence about the show — what, where, when, who. Plain prose is fine. The agent will
-        pull the play and details out and let you review before stamping.
+        Type a sentence about the {collection.vocab.visit} — what, where, when, who. Plain prose is
+        fine. The agent will pull the {collection.vocab.item} and details out and let you review
+        before stamping.
       </p>
       <textarea
         value={text}
@@ -346,6 +352,7 @@ function ErrorView({
   onRetry: () => void
   onBack: () => void
 }) {
+  const collection = useCollection()
   return (
     <div>
       <div
@@ -362,8 +369,8 @@ function ErrorView({
         ! {message}
       </div>
       <p className="mono-tiny" style={{ fontSize: 9, lineHeight: 1.5, marginBottom: 14 }}>
-        You can retry the same input, rephrase, or close out and use the manual form on the play
-        page instead.
+        You can retry the same input, rephrase, or close out and use the manual form on the{' '}
+        {collection.vocab.item} page instead.
       </p>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         <button type="button" onClick={onBack} className="mono-cap" style={btnSecondary}>
@@ -388,21 +395,22 @@ function ReviewView({
   onCancel: () => void
   onStamp: (draft: StampDraft) => void
 }) {
-  const play = getPlay(data.playId)
+  const collection = useCollection()
+  const item = getItem(collection, data.itemId)
+  const visitFields = collection.visit.fields
   const [date, setDate] = useState(data.date ?? '')
-  const [productionCompany, setCompany] = useState(data.productionCompany ?? '')
-  const [venue, setVenue] = useState(data.venue ?? '')
-  const [city, setCity] = useState(data.city ?? '')
-  const [director, setDirector] = useState(data.director ?? '')
-  const [leadActor, setLeadActor] = useState(data.leadActor ?? '')
+  const [fields, setFields] = useState<VisitFields>(cleanFields(data.fields ?? {}))
   const [notes, setNotes] = useState(data.notes ?? '')
   const [error, setError] = useState<string | null>(null)
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
-    if (!productionCompany.trim() || !venue.trim() || !city.trim()) {
-      setError('Production company, venue, and city are required.')
+    const required = visitFields.filter((f) => f.requiredOnIntake)
+    if (required.some((f) => !fields[f.key]?.trim())) {
+      setError(
+        `${listLabels(required.map((f) => f.label))} ${required.length > 1 ? 'are' : 'is'} required.`
+      )
       return
     }
     if (!date) {
@@ -410,13 +418,9 @@ function ReviewView({
       return
     }
     onStamp({
-      playId: data.playId,
+      itemId: data.itemId,
       date,
-      productionCompany: productionCompany.trim(),
-      venue: venue.trim(),
-      city: city.trim(),
-      director: director.trim() || undefined,
-      leadActor: leadActor.trim() || undefined,
+      fields: cleanFields(fields),
       notes: notes.trim() || undefined,
       source: 'ai-chat',
     })
@@ -433,17 +437,17 @@ function ReviewView({
         }}
       >
         <div className="mono-tiny" style={{ fontSize: 8, marginBottom: 2 }}>
-          IDENTIFIED PLAY
+          IDENTIFIED {collection.vocab.item.toUpperCase()}
           {data.confidence === 'low' && (
             <span style={{ color: 'var(--vermilion)', marginLeft: 8 }}>· LOW CONFIDENCE</span>
           )}
         </div>
         <div className="play-title" style={{ fontSize: 22, lineHeight: 1.05 }}>
-          {play?.title ?? data.playId}
+          {item?.title ?? data.itemId}
         </div>
-        {play?.subtitle && (
+        {item?.subtitle && (
           <div className="play-sub" style={{ fontSize: 13 }}>
-            {play.subtitle}
+            {item.subtitle}
           </div>
         )}
       </div>
@@ -457,49 +461,17 @@ function ReviewView({
           style={inputStyle}
         />
       </Field>
-      <Field label="Production company">
-        <input
-          type="text"
-          value={productionCompany}
-          onChange={(e) => setCompany(e.target.value)}
-          required
-          style={inputStyle}
-        />
-      </Field>
-      <Field label="Venue">
-        <input
-          type="text"
-          value={venue}
-          onChange={(e) => setVenue(e.target.value)}
-          required
-          style={inputStyle}
-        />
-      </Field>
-      <Field label="City">
-        <input
-          type="text"
-          value={city}
-          onChange={(e) => setCity(e.target.value)}
-          required
-          style={inputStyle}
-        />
-      </Field>
-      <Field label="Director (optional)">
-        <input
-          type="text"
-          value={director}
-          onChange={(e) => setDirector(e.target.value)}
-          style={inputStyle}
-        />
-      </Field>
-      <Field label="Lead actor (optional)">
-        <input
-          type="text"
-          value={leadActor}
-          onChange={(e) => setLeadActor(e.target.value)}
-          style={inputStyle}
-        />
-      </Field>
+      {visitFields.map((f) => (
+        <Field key={f.key} label={f.requiredOnIntake ? f.label : `${f.label} (optional)`}>
+          <input
+            type="text"
+            value={fields[f.key] ?? ''}
+            onChange={(e) => setFields((prev) => ({ ...prev, [f.key]: e.target.value }))}
+            required={f.requiredOnIntake}
+            style={inputStyle}
+          />
+        </Field>
+      ))}
       <Field label="Notes (optional)">
         <textarea
           value={notes}
@@ -612,4 +584,13 @@ const btnPrimary: React.CSSProperties = {
 function todayISO(): string {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** ["A", "B", "C"] → "A, B, and C" — lower-cases all but the first. */
+function listLabels(labels: string[]): string {
+  const [first, ...rest] = labels
+  const tail = rest.map((l) => l.toLowerCase())
+  if (!tail.length) return first
+  if (tail.length === 1) return `${first} and ${tail[0]}`
+  return `${[first, ...tail.slice(0, -1)].join(', ')}, and ${tail[tail.length - 1]}`
 }

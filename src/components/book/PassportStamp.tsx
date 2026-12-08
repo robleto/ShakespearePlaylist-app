@@ -12,13 +12,13 @@ import { useId } from 'react'
  * filled with currentColor. The whole impression then gets the shared
  * #stamp-rough filter so it reads as pressed, not printed.
  *
- * Two tiers, by what matters most — theatre, then year, then the full
+ * Two tiers, by what matters most — place, then year, then the full
  * date, then the plate:
  *
  *   full     the first (or only) viewing of a play. Everything:
- *            play title, theatre, city, full date, plate.
+ *            item title, place, city, full date, plate.
  *   compact  every later viewing. Smaller, and only what's new:
- *            theatre as the headline, city, year. No title, no plate —
+ *            place as the headline, city, year. No title, no plate —
  *            the page already says which play it is.
  */
 
@@ -34,10 +34,10 @@ export type PassportStampProps = {
   variant: StampVariant
   tier: StampTier
   ink: string
-  /** Play title — full tier only. */
+  /** Item title — full tier only. */
   title: string
-  /** Venue, falling back to the production company. */
-  theatre: string
+  /** Headline: where, or who — the collection's visit.face decides. */
+  place: string
   city: string
   /** Formatted full date ("14 MAR 2024"), or '' if unrecorded. */
   date: string
@@ -229,7 +229,7 @@ export function PassportStamp(props: PassportStampProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
 
   const title = upper(props.title.replace(/^The\s+/i, ''))
-  const theatre = upper(props.theatre || 'Venue unrecorded')
+  const place = upper(props.place || 'Unrecorded')
   const city = upper(props.city)
   const date = upper(props.date || 'Date unrecorded')
   const year = props.year || 'N.D.'
@@ -239,12 +239,12 @@ export function PassportStamp(props: PassportStampProps) {
     className: `pp-stamp ${tier}`,
     style: { color: ink },
     role: 'img' as const,
-    'aria-label': [tier === 'full' ? props.title : null, props.theatre, props.city, props.date]
+    'aria-label': [tier === 'full' ? props.title : null, props.place, props.city, props.date]
       .filter(Boolean)
       .join(' — '),
   }
 
-  /* ── compact: theatre + city + year, no plate ── */
+  /* ── compact: place + city + year, no plate ── */
   if (tier === 'compact') {
     if (variant === 'seal') {
       return (
@@ -261,7 +261,7 @@ export function PassportStamp(props: PassportStampProps) {
           />
           <circle cx="85" cy="85" r="71" fill="none" stroke="currentColor" strokeWidth="1.1" />
           <circle cx="85" cy="85" r="40" fill="none" stroke="currentColor" strokeWidth="1.4" />
-          <ArcText href={`#${uid}t`} text={theatre} size={13} max={165} display />
+          <ArcText href={`#${uid}t`} text={place} size={13} max={165} display />
           {city && <ArcText href={`#${uid}b`} text={city} size={9} max={150} />}
           <Headline x={85} y={97} text={year} size={30} max={70} />
         </svg>
@@ -290,7 +290,7 @@ export function PassportStamp(props: PassportStampProps) {
             stroke="currentColor"
             strokeWidth="1"
           />
-          <Headline x={115} y={40} text={theatre} size={21} max={196} />
+          <Headline x={115} y={40} text={place} size={21} max={196} />
           {city && <Line x={115} y={56} text={city} size={8.5} max={180} />}
           <line x1="24" y1="66" x2="206" y2="66" stroke="currentColor" strokeWidth="1" />
           <Headline x={115} y={96} text={year} size={24} max={120} display={false} />
@@ -323,7 +323,7 @@ export function PassportStamp(props: PassportStampProps) {
           />
           <Headline x={75} y={62} text={year} size={34} max={100} />
           <line x1="28" y1="76" x2="122" y2="76" stroke="currentColor" strokeWidth="1" />
-          <Headline x={75} y={98} text={theatre} size={15} max={104} />
+          <Headline x={75} y={98} text={place} size={15} max={104} />
           {city && <Line x={75} y={114} text={city} size={7.5} max={100} />}
         </svg>
       )
@@ -343,7 +343,7 @@ export function PassportStamp(props: PassportStampProps) {
             stroke="currentColor"
             strokeWidth="1"
           />
-          <Headline x={105} y={42} text={theatre} size={19} max={164} />
+          <Headline x={105} y={42} text={place} size={19} max={164} />
           {city && <Line x={105} y={57} text={city} size={8} max={160} />}
           <rect x="40" y="70" width="130" height="28" fill="currentColor" />
           <text
@@ -386,14 +386,14 @@ export function PassportStamp(props: PassportStampProps) {
           stroke="currentColor"
           strokeWidth="1"
         />
-        <ArcText href={`#${uid}t`} text={theatre} size={14} max={170} display />
+        <ArcText href={`#${uid}t`} text={place} size={14} max={170} display />
         {city && <ArcText href={`#${uid}b`} text={city} size={9} max={160} />}
         <Headline x={110} y={76} text={year} size={28} max={90} />
       </svg>
     )
   }
 
-  /* ── full: title, theatre, city, full date, plate ── */
+  /* ── full: title, place, city, full date, plate ── */
   if (variant === 'seal') {
     return (
       <svg viewBox="0 0 200 200" width={width ?? 188} {...common}>
@@ -409,7 +409,7 @@ export function PassportStamp(props: PassportStampProps) {
         />
         <circle cx="100" cy="100" r="84" fill="none" stroke="currentColor" strokeWidth="1.2" />
         <circle cx="100" cy="100" r="55" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        <ArcText href={`#${uid}t`} text={theatre} size={15} max={196} display />
+        <ArcText href={`#${uid}t`} text={place} size={15} max={196} display />
         <ArcText href={`#${uid}b`} text={date} size={10.5} max={170} />
         <InkedPlate id={`${uid}p`} src={props.plate} x={72} y={58} size={56} fallback={initial} />
         <Headline x={100} y={130} text={title} size={13} max={92} />
@@ -444,7 +444,7 @@ export function PassportStamp(props: PassportStampProps) {
         <Headline x={120} y={36} text={title} size={22} max={196} />
         <line x1="22" y1="46" x2="218" y2="46" stroke="currentColor" strokeWidth="1" />
         <InkedPlate id={`${uid}p`} src={props.plate} x={92} y={50} size={56} fallback={initial} />
-        <Headline x={120} y={124} text={theatre} size={16} max={196} />
+        <Headline x={120} y={124} text={place} size={16} max={196} />
         {city && <Line x={120} y={137} text={city} size={8} max={180} />}
         <line x1="22" y1="145" x2="218" y2="145" stroke="currentColor" strokeWidth="1" />
         <Line x={120} y={162} text={date} size={11} max={180} weight={700} />
@@ -487,7 +487,7 @@ export function PassportStamp(props: PassportStampProps) {
         />
         <InkedPlate id={`${uid}p`} src={props.plate} x={45} y={28} size={80} fallback={initial} />
         <Headline x={85} y={138} text={title} size={18} max={126} />
-        <Headline x={85} y={158} text={theatre} size={12.5} max={126} />
+        <Headline x={85} y={158} text={place} size={12.5} max={126} />
         {city && <Line x={85} y={171} text={city} size={7} max={120} />}
         <Line x={85} y={192} text={date} size={10.5} max={124} weight={700} />
       </svg>
@@ -511,7 +511,7 @@ export function PassportStamp(props: PassportStampProps) {
         />
         <Headline x={112} y={38} text={title} size={20} max={164} />
         <InkedPlate id={`${uid}p`} src={props.plate} x={87} y={44} size={50} fallback={initial} />
-        <Headline x={112} y={114} text={theatre} size={15} max={176} />
+        <Headline x={112} y={114} text={place} size={15} max={176} />
         {city && <Line x={112} y={127} text={city} size={7.5} max={170} />}
         <rect x="24" y="138" width="176" height="22" fill="currentColor" />
         <text
@@ -556,7 +556,7 @@ export function PassportStamp(props: PassportStampProps) {
         stroke="currentColor"
         strokeWidth="1"
       />
-      <ArcText href={`#${uid}t`} text={theatre} size={15} max={176} display />
+      <ArcText href={`#${uid}t`} text={place} size={15} max={176} display />
       <ArcText href={`#${uid}b`} text={date} size={10} max={160} />
       <InkedPlate id={`${uid}p`} src={props.plate} x={96} y={40} size={44} fallback={initial} />
       <Headline x={118} y={102} text={title} size={14} max={110} />

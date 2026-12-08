@@ -1,0 +1,7 @@
+/* Major League Ballparks — outfield-green cloth and slab lettering, on
+ * the same scorecard paper and red stitching ink as the default. */
+html[data-collection='ballparks'] {
+  --cloth: #1f3a2c;
+  --cloth-deep: #172c21;
+  --font-title: var(--font-slab);
+}

@@ -2,27 +2,23 @@
 
 import { useEffect, useMemo } from 'react'
 import Link from 'next/link'
-import { PLAYS } from '@/lib/plays'
-import type { PlayGenre } from '@/types/play'
+import { useCollection } from '@/collections/context'
+import { itemsOf } from '@/engine/items'
+import { itemHref } from '@/lib/navigation'
 import { usePlaybook } from '@/hooks/usePlaybook'
-
-const GENRE_ORDER: { key: PlayGenre; label: string }[] = [
-  { key: 'tragedy', label: 'TRAGEDIES' },
-  { key: 'comedy', label: 'COMEDIES' },
-  { key: 'history', label: 'HISTORIES' },
-  { key: 'romance', label: 'ROMANCES' },
-  { key: 'apocrypha', label: 'APOCRYPHA' },
-]
+import { useAccount } from '@/components/account/AccountProvider'
 
 export function IndexSheet({
   open,
   onClose,
-  currentPlayId,
+  currentItemId,
 }: {
   open: boolean
   onClose: () => void
-  currentPlayId?: string
+  currentItemId?: string
 }) {
+  const collection = useCollection()
+  const ITEMS = itemsOf(collection)
   const { stamps } = usePlaybook()
 
   // Lock body scroll while open + close on Escape
@@ -41,17 +37,20 @@ export function IndexSheet({
 
   const stampCounts = useMemo(() => {
     const counts: Record<string, number> = {}
-    for (const s of stamps) counts[s.playId] = (counts[s.playId] ?? 0) + 1
+    for (const s of stamps) counts[s.itemId] = (counts[s.itemId] ?? 0) + 1
     return counts
   }, [stamps])
   const attestedTotal = Object.keys(stampCounts).length
 
   if (!open) return null
 
-  const groups = GENRE_ORDER.map(({ key, label }) => ({
-    label,
-    plays: PLAYS.filter((p) => p.genre === key).sort((a, b) => a.pageNumber - b.pageNumber),
-  })).filter((g) => g.plays.length > 0)
+  const { vocab } = collection
+  const groups = collection.categories
+    .map(({ key, heading }) => ({
+      label: heading,
+      items: ITEMS.filter((i) => i.category === key),
+    }))
+    .filter((g) => g.items.length > 0)
 
   return (
     <div
@@ -105,8 +104,7 @@ export function IndexSheet({
         >
           <div>
             <div className="mono-tiny" style={{ fontSize: 8 }}>
-              SHAKESPEARE PRODUCTIONS · {String(attestedTotal).padStart(2, '0')}/{PLAYS.length}{' '}
-              ATTESTED
+              {vocab.indexKicker} · {String(attestedTotal).padStart(2, '0')}/{ITEMS.length} ATTESTED
             </div>
             <div className="play-title" style={{ fontSize: 22, marginTop: 2, lineHeight: 1 }}>
               The Index
@@ -142,17 +140,17 @@ export function IndexSheet({
                 borderBottom: '1px dotted var(--ink-faint)',
               }}
             >
-              {group.label} · {String(group.plays.length).padStart(2, '0')}
+              {group.label} · {String(group.items.length).padStart(2, '0')}
             </h3>
             <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-              {group.plays.map((play) => {
-                const active = play.id === currentPlayId
-                const count = stampCounts[play.id] ?? 0
+              {group.items.map((item) => {
+                const active = item.id === currentItemId
+                const count = stampCounts[item.id] ?? 0
                 const attested = count > 0
                 return (
-                  <li key={play.id}>
+                  <li key={item.id}>
                     <Link
-                      href={`/play/${play.id}`}
+                      href={itemHref(collection, item.id)}
                       onClick={onClose}
                       style={{
                         display: 'grid',
@@ -187,7 +185,7 @@ export function IndexSheet({
                           fontWeight: active ? 600 : 500,
                         }}
                       >
-                        {play.title}
+                        {item.title}
                         {active && (
                           <span
                             className="mono-tiny"
@@ -211,11 +209,11 @@ export function IndexSheet({
                           whiteSpace: 'nowrap',
                         }}
                       >
-                        {play.serial}
+                        {item.serial}
                         <br />
                         {attested
-                          ? `${String(count).padStart(2, '0')} VIEWING${count > 1 ? 'S' : ''}`
-                          : `PAGE ${String(play.pageNumber).padStart(2, '0')} / 39`}
+                          ? `${String(count).padStart(2, '0')} ${(count > 1 ? vocab.visits : vocab.visit).toUpperCase()}`
+                          : `PAGE ${String(item.pageNumber).padStart(2, '0')} / ${ITEMS.length}`}
                       </span>
                     </Link>
                   </li>
@@ -235,8 +233,8 @@ export function IndexSheet({
             fontSize: 7.5,
           }}
         >
-          <span>FIRST FOLIO ED. · XXXIX PLAYS</span>
-          <span style={{ color: 'var(--vermilion)' }}>★ HOLDER PROPERTY ★</span>
+          <span>{vocab.indexFooter}</span>
+          <HolderLink />
         </footer>
       </div>
 
@@ -253,5 +251,33 @@ export function IndexSheet({
         }
       `}</style>
     </div>
+  )
+}
+
+/* The account entry on phones, where the top nav has no room for it. */
+function HolderLink() {
+  const { status, user, openAccount } = useAccount()
+  const label = '★ HOLDER PROPERTY ★'
+  if (status !== 'signed-in' && status !== 'signed-out') {
+    return <span style={{ color: 'var(--vermilion)' }}>{label}</span>
+  }
+  return (
+    <button
+      type="button"
+      onClick={openAccount}
+      className="mono-tiny"
+      style={{
+        background: 'none',
+        border: 'none',
+        padding: 0,
+        fontSize: 'inherit',
+        color: 'var(--vermilion)',
+        cursor: 'pointer',
+        textDecoration: 'underline',
+        textUnderlineOffset: 2,
+      }}
+    >
+      {status === 'signed-in' ? `★ ${user?.name || 'HOLDER'} · ACCOUNT ★` : '★ SIGN IN TO KEEP ★'}
+    </button>
   )
 }

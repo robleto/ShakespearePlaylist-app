@@ -1,130 +1,63 @@
-// Shakespeare Playbook — Prisma schema
+// Passport accounts — Prisma schema
 //
-// v1 stores stamps in localStorage; this schema sits dormant but is
-// the v2 destination when accounts come online. Models intentionally
-// mirror the TypeScript types in src/types/.
+// Users and sessions live in Neon Auth's own `neon_auth` schema; this
+// schema holds only what the app owns. Items stay as JSON in code, so
+// rows refer to them by text ids (collectionId, itemId) with no foreign key.
+//
+// Stamps are written browser-first and synced (src/lib/sync.ts): the
+// browser chooses the id and the edit time; the server keeps whichever
+// edit is newer and stamps `syncedAt` so other devices can pull changes.
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
-enum PlayCategory {
-  COMEDY
-  TRAGEDY
-  HISTORY
-  ROMANCE
-  LATE
-  OTHER
-}
-
-enum CanonicalPlay {
-  ALL_S_WELL_THAT_ENDS_WELL
-  ANTONY_AND_CLEOPATRA
-  AS_YOU_LIKE_IT
-  COMEDY_OF_ERRORS
-  CORIOLANUS
-  CYMBELINE
-  HAMLET
-  HENRY_IV_PART_1
-  HENRY_IV_PART_2
-  HENRY_V
-  HENRY_VI_PART_1
-  HENRY_VI_PART_2
-  HENRY_VI_PART_3
-  HENRY_VIII
-  JULIUS_CAESAR
-  KING_JOHN
-  KING_LEAR
-  LOVE_S_LABOUR_S_LOST
-  MACBETH
-  MEASURE_FOR_MEASURE
-  MERCHANT_OF_VENICE
-  MERRY_WIVES_OF_WINDSOR
-  MIDSUMMER_NIGHT_S_DREAM
-  MUCH_ADO_ABOUT_NOTHING
-  OTHELLO
-  RICHARD_II
-  RICHARD_III
-  ROMEO_AND_JULIET
-  TAMING_OF_THE_SHREW
-  TEMPEST
-  TIMON_OF_ATHENS
-  TITUS_ANDRONICUS
-  TROILUS_AND_CRESSIDA
-  TWELFTH_NIGHT
-  TWO_GENTLEMEN_OF_VERONA
-  WINTER_S_TALE
-  PERICLES
-  EDWARD_III
-  TWO_NOBLE_KINSMEN
-  OTHER
-}
-
-enum StampSource {
-  MANUAL
-  AI_CHAT
-}
-
-model Play {
-  id                  String         @id @default(cuid())
-  canonicalPlay       CanonicalPlay  @unique
-  slug                String         @unique
-  serial              String         @unique
-  title               String
-  abbrev              String?
-  genre               PlayCategory
-  yearWritten         Int
-  acts                Int
-  characterCount      Int
-  inFirstFolio        Boolean        @default(true)
-  source              String?
-  approximateRuntime  Int
-  notableLines        String[]       @default([])
-  altTitles           String[]       @default([])
-  isApocrypha         Boolean        @default(false)
-  createdAt           DateTime       @default(now())
-  updatedAt           DateTime       @updatedAt
+/// One passport per user per collection.
+model Passport {
+  id           String   @id @default(uuid())
+  /// neon_auth.user.id
+  userId       String
+  collectionId String
+  holderName   String
+  issuedAt     DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   stamps Stamp[]
 
-  @@map("plays")
+  @@unique([userId, collectionId])
+  @@map("passports")
 }
 
-model Alias {
-  id            String        @id @default(uuid())
-  rawPattern    String
-  canonicalPlay CanonicalPlay
-  confidence    Float         @default(0.8)
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-
-  @@map("aliases")
-}
-
-// v1: stamps live in localStorage. v2: stamps belong to a User and are
-// persisted here. Schema is shaped now so the migration is additive
-// (introduce User, foreign-key Stamp.userId) instead of restructuring.
 model Stamp {
-  id                 String      @id @default(uuid())
-  playId             String
-  date               DateTime
-  productionCompany  String
-  venue              String
-  city               String
-  director           String?
-  leadActor          String?
-  notes              String?
-  source             StampSource @default(MANUAL)
-  createdAt          DateTime    @default(now())
-  updatedAt          DateTime    @updatedAt
+  /// Chosen by the browser; unique within a passport.
+  id         String
+  passportId String
+  itemId     String
+  /// "YYYY", "YYYY-MM", "YYYY-MM-DD" or "" — partial dates are normal.
+  date       String    @default("")
+  /// The collection's visit fields (src/engine/types.ts VisitFields).
+  fields     Json      @default("{}")
+  notes      String?
+  /// manual | ai-chat
+  source     String    @default("manual")
+  createdAt  DateTime
+  /// Edit time from the browser; the newer edit wins.
+  updatedAt  DateTime
+  /// Tombstone: kept so the delete reaches other devices.
+  deletedAt  DateTime?
+  /// Server time of the last write; the sync cursor compares against it.
+  syncedAt   DateTime  @default(now()) @updatedAt
 
-  play Play @relation(fields: [playId], references: [id])
+  passport Passport @relation(fields: [passportId], references: [id], onDelete: Cascade)
 
-  @@index([playId, date])
+  @@id([passportId, id])
+  @@index([passportId, syncedAt])
   @@map("stamps")
 }

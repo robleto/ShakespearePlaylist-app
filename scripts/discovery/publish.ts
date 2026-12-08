@@ -16,17 +16,18 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { z } from 'zod'
-import { PLAYS } from '@/lib/plays'
+import { shakespeare } from '@/collections/shakespeare/collection'
 
 const SOURCE = path.join(process.cwd(), 'data', 'productions.source.json')
-const TARGET = path.join(process.cwd(), 'public', 'productions.json')
+// Listings exist for Shakespeare only so far.
+const TARGET = path.join(process.cwd(), 'public', shakespeare.showings!.file)
 
-const VALID_PLAY_IDS = new Set(PLAYS.map((p) => p.id))
+const VALID_ITEM_IDS = new Set(shakespeare.items.map((p) => p.id))
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
 const ProductionSchema = z
   .object({
-    playId: z.string().refine((id) => VALID_PLAY_IDS.has(id), { message: 'unknown playId' }),
+    itemId: z.string().refine((id) => VALID_ITEM_IDS.has(id), { message: 'unknown itemId' }),
     productionCompany: z.string().min(1),
     venue: z.string().min(1),
     city: z.string().min(1),
@@ -77,9 +78,9 @@ function main(): void {
     process.exit(1)
   }
 
-  // Sort: by playId, then startDate. Stable, deterministic output.
+  // Sort: by itemId, then startDate. Stable, deterministic output.
   const productions = [...result.data.productions].sort((a, b) => {
-    if (a.playId !== b.playId) return a.playId.localeCompare(b.playId)
+    if (a.itemId !== b.itemId) return a.itemId.localeCompare(b.itemId)
     return a.startDate.localeCompare(b.startDate)
   })
 
@@ -89,13 +90,13 @@ function main(): void {
   // Per-play tally for the summary
   const byPlay = new Map<string, number>()
   for (const p of productions) {
-    byPlay.set(p.playId, (byPlay.get(p.playId) ?? 0) + 1)
+    byPlay.set(p.itemId, (byPlay.get(p.itemId) ?? 0) + 1)
   }
 
   console.log(`✓ Validated ${productions.length} production(s) across ${byPlay.size} play(s)`)
   const tally = Array.from(byPlay.entries()).sort(([a], [b]) => a.localeCompare(b))
-  for (const [playId, count] of tally) {
-    console.log(`  · ${playId}: ${count}`)
+  for (const [itemId, count] of tally) {
+    console.log(`  · ${itemId}: ${count}`)
   }
 
   if (check) {
