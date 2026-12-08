@@ -88,3 +88,15 @@ describe('parseAIResponse', () => {
     expect(() => parseAIResponse('not json at all')).toThrow()
   })
 })
+
+describe('parseAIResponse with a self-correction', () => {
+  it('takes the last answer that fits the schema', () => {
+    const raw = [
+      '{"kind":"extracted","itemId":"macbeth","date":"2026-summer","fields":{"location":"the Globe"}}',
+      'Hmm, "2026-summer" is not valid {sic}. Let me redo it.',
+      '{"kind":"extracted","itemId":"macbeth","date":"2026","fields":{"location":"the Globe"}}',
+    ].join('\n\n')
+    const out = parseAIResponse(raw)
+    expect(out.kind === 'extracted' && out.date).toBe('2026')
+  })
+})

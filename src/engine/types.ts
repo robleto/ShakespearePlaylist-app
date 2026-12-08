@@ -127,6 +127,8 @@ export type Collection = {
   visit: {
     fields: VisitField[]
     notesPlaceholder: string
+    /** Example for the "tell it in your own words" box on a new stamp. */
+    tellPlaceholder: string
     /** Printed on the passport stamp: arc headline and locale line. */
     face: (f: VisitFields, item: Item) => { place: string; locale: string }
     /** A register ledger row: bold lead, then a meta line. */

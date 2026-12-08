@@ -77,7 +77,10 @@ export function ItemPageView({ item }: { item: Item }) {
           {mode === 'unstamped' ? (
             <>
               <ItemPlate item={item} />
-              <StampOverlay />
+              <StampOverlay
+                onRecord={() => setSheetMode({ kind: 'new', itemId: item.id })}
+                label={`Record ${collection.vocab.visit}`}
+              />
             </>
           ) : (
             <StampCluster

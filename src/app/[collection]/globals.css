@@ -646,6 +646,20 @@ body {
   filter: none;
   mix-blend-mode: normal;
 }
+.stamp.awaiting.is-action {
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    border-color 120ms ease;
+}
+.stamp.awaiting.is-action:hover,
+.stamp.awaiting.is-action:focus-visible {
+  color: var(--vermilion);
+}
+.stamp.awaiting.is-action:focus-visible {
+  outline: 2px solid var(--vermilion);
+  outline-offset: 3px;
+}
 .stamp.awaiting .sub {
   font-size: 7px;
   letter-spacing: 0.22em;
@@ -1158,4 +1172,58 @@ body {
 }
 .sh-group {
   scroll-margin-top: calc(var(--topnav-height) + 12px);
+}
+
+/* ── Stamp intake modal ─────────────────────────────────────────── */
+.page.stamp-modal {
+  height: auto;
+  overflow-y: auto;
+  animation: stamp-modal-in 200ms ease-out;
+}
+.stamp-modal :is(input, select, textarea, button):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+@keyframes stamp-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp-modal {
+    animation: none;
+  }
+}
+
+/* The read-only proof of what the model took from the words. Small on
+ * purpose: the box above is where a visit gets told. */
+.stamp-proof {
+  display: grid;
+  grid-template-columns: 4.5em 1fr;
+  column-gap: 10px;
+  row-gap: 3px;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.stamp-proof dt {
+  font-family: var(--font-mono), monospace;
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding-top: 3px;
+}
+.stamp-proof dd {
+  margin: 0;
+  color: var(--ink);
+  white-space: pre-line;
+}
+.stamp-proof dd.is-empty {
+  color: var(--ink-faint);
 }

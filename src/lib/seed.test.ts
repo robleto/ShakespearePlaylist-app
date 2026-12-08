@@ -9,7 +9,9 @@ import { isSeedStamp } from './playbook-storage'
 describe('shakespeare seed.json', () => {
   it('is well formed', () => {
     const ids = new Set<string>()
-    const keys = shakespeare.visit.fields.map((f) => f.key)
+    // The seed predates the single "where" field; stamps still read these.
+    const legacy = ['productionCompany', 'venue', 'city', 'director', 'leadActor']
+    const keys = [...shakespeare.visit.fields.map((f) => f.key), ...legacy]
     for (const v of seedJson.viewings) {
       expect(getItem(shakespeare, v.itemId), v.itemId).toBeDefined()
       expect(v.date).toMatch(/^\d{4}(-\d{2}(-\d{2})?)?$/)
