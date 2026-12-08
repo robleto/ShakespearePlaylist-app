@@ -7,7 +7,12 @@ import { itemsOf } from '@/engine/items'
  * shorthand ("Dream", "Scottish play"). todayISO grounds relative-date
  * resolution ("last Tuesday") to the user's clock, not the model's training.
  */
-export function buildSystemPrompt(c: Collection, todayISO: string): string {
+export function buildSystemPrompt(
+  c: Collection,
+  todayISO: string,
+  /** Set when the user is already on this item's page: skip identification. */
+  knownItemId?: string
+): string {
   const { intake, vocab } = c
   const items = itemsOf(c)
   const n = items.length
@@ -18,16 +23,23 @@ export function buildSystemPrompt(c: Collection, todayISO: string): string {
     })
     .join('\n')
   const aliasHints = intake.aliasHints.join(', ')
+  const known = knownItemId ? items.find((p) => p.id === knownItemId) : undefined
+  const knownLine = known
+    ? `\nThe user is recording a ${vocab.visit} of "${known.title}". Use itemId "${known.id}"
+and do not ask which ${vocab.item} they mean.\n`
+    : ''
   const fieldLines = c.visit.fields.map((f) => `    "${f.key}": "${f.hint}" or null`).join(',\n')
 
   return `You are the intake agent for ${intake.product}. The user will describe ${intake.subject} they saw. Extract
 the structured fields below.
 
-Today's date: ${todayISO}
+${knownLine}Today's date: ${todayISO}
 Resolve any relative dates ("last Tuesday", "two weeks ago", "last summer")
 against today. Return whatever precision the user gave — full date as
 "YYYY-MM-DD", month + year as "YYYY-MM", year alone as "YYYY". If the
 user gives nothing date-like, set date to null. Never invent precision.
+A season or a vague span ("last summer", "around Christmas") is the year
+alone. Only those three formats are valid.
 
 Respond with a single JSON object — no prose, no markdown, no code fence.
 The JSON must be one of these two shapes:

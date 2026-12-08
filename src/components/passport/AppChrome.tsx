@@ -1,16 +1,20 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { IndexSheet } from './IndexSheet'
-import { ChatSheet } from './ChatSheet'
+import { StampSheet } from './StampSheet'
 import { isCoverPath, itemIdFromPath } from '@/lib/navigation'
 import { useCollection } from '@/collections/context'
+
+/** Recording from the bar: no item chosen, the words name it. */
+const INTAKE = { kind: 'new' } as const
 
 export function AppChrome() {
   const [indexOpen, setIndexOpen] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
+  const closeChat = useCallback(() => setChatOpen(false), [])
   const collection = useCollection()
   const pathname = usePathname()
   const onCover = isCoverPath(collection, pathname)
@@ -89,7 +93,7 @@ export function AppChrome() {
         onClose={() => setIndexOpen(false)}
         currentItemId={currentItemId}
       />
-      <ChatSheet open={chatOpen} onClose={() => setChatOpen(false)} />
+      <StampSheet mode={chatOpen ? INTAKE : null} onClose={closeChat} />
     </>
   )
 }

@@ -253,7 +253,10 @@ export function ItemRegisterPage({
             className="stamp-slot"
             style={{ left: '50%', top: '46%', transform: 'translate(-50%, -50%) rotate(-6deg)' }}
           >
-            <StampAwaiting />
+            <StampAwaiting
+              onClick={() => onRecord(item.id)}
+              label={`Record ${collection.vocab.visit}`}
+            />
           </div>
         ) : (
           <StampCluster
