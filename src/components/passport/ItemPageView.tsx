@@ -77,7 +77,10 @@ export function ItemPageView({ item }: { item: Item }) {
           {mode === 'unstamped' ? (
             <>
               <ItemPlate item={item} />
-              <StampOverlay />
+              <StampOverlay
+                onRecord={() => setSheetMode({ kind: 'new', itemId: item.id })}
+                label={`Record ${collection.vocab.visit}`}
+              />
             </>
           ) : (
             <StampCluster
@@ -128,27 +131,6 @@ export function ItemPageView({ item }: { item: Item }) {
             <span className="mono-tiny" style={{ flex: 1, minWidth: 0 }}>
               {statusText}
             </span>
-            <button
-              type="button"
-              onClick={() => setSheetMode({ kind: 'new', itemId: item.id })}
-              className="mono-cap"
-              aria-label={`Record ${collection.vocab.visit}`}
-              style={{
-                fontSize: 8.5,
-                letterSpacing: '0.2em',
-                padding: '4px 8px',
-                border:
-                  mode === 'unstamped'
-                    ? '1px dashed var(--vermilion)'
-                    : '1px solid var(--ink-faint)',
-                color: mode === 'unstamped' ? 'var(--vermilion)' : 'var(--ink)',
-                background: 'transparent',
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              + RECORD
-            </button>
           </div>
         </div>
       </div>

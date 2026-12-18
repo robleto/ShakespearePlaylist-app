@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { IndexSheet } from './IndexSheet'
-import { ChatSheet } from './ChatSheet'
+import { StampSheet, type StampSheetMode } from './StampSheet'
 import { itemIdFromPath, locationFromPath, locationIndex } from '@/lib/navigation'
 import { itemsOf } from '@/engine/items'
 import { useCollection } from '@/collections/context'
@@ -14,10 +14,14 @@ import { useBookPath } from '@/hooks/useBookNav'
  * Phones: a slim strip under the page. Wider screens: one small pill
  * under the book that also carries the page counter. Going home is the
  * site header's job (and a swipe back), so it has no button here.
+ *
+ * Record is the one way in to the intake. On an item's page it opens
+ * for that item; on the cover no item is chosen and the words name it.
  */
 export function AppChrome() {
   const [indexOpen, setIndexOpen] = useState(false)
-  const [chatOpen, setChatOpen] = useState(false)
+  const [intake, setIntake] = useState<StampSheetMode>(null)
+  const closeIntake = useCallback(() => setIntake(null), [])
   const collection = useCollection()
   const path = useBookPath()
   const currentItemId = itemIdFromPath(collection, path)
@@ -39,7 +43,11 @@ export function AppChrome() {
         <span className="dock-counter" aria-live="polite">
           {counter}
         </span>
-        <button type="button" className="dock-btn dock-record" onClick={() => setChatOpen(true)}>
+        <button
+          type="button"
+          className="dock-btn dock-record"
+          onClick={() => setIntake({ kind: 'new', itemId: currentItemId })}
+        >
           <span aria-hidden>+</span> Record {collection.vocab.visit}
         </button>
       </nav>
@@ -48,7 +56,7 @@ export function AppChrome() {
         onClose={() => setIndexOpen(false)}
         currentItemId={currentItemId}
       />
-      <ChatSheet open={chatOpen} onClose={() => setChatOpen(false)} />
+      <StampSheet mode={intake} onClose={closeIntake} />
     </>
   )
 }

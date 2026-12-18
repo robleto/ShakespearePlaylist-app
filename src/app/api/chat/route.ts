@@ -12,6 +12,8 @@ const requestSchema = z.object({
   /** Client's "today" so relative dates ("last Tuesday") resolve to the
    * user's clock, not the server's. Format: YYYY-MM-DD. */
   todayISO: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  /** The item the user is already recording; the model only fills details. */
+  itemId: z.string().optional(),
 })
 
 const MODEL = 'claude-sonnet-4-6'
@@ -42,7 +44,7 @@ export async function POST(req: Request): Promise<NextResponse<ChatRouteResponse
     const message = await client.messages.create({
       model: MODEL,
       max_tokens: 800,
-      system: buildSystemPrompt(collection, body.todayISO),
+      system: buildSystemPrompt(collection, body.todayISO, body.itemId),
       messages: [{ role: 'user', content: body.text }],
     })
     const block = message.content.find((b) => b.type === 'text')

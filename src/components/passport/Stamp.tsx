@@ -103,12 +103,19 @@ export function StampGhost(props: CircleProps) {
   return <StampCircle {...props} ghost />
 }
 
-export function StampAwaiting() {
-  return (
-    <div className="stamp awaiting">
+/** With onClick it is the way in: pressing the blank mark opens the intake. */
+export function StampAwaiting({ onClick, label }: { onClick?: () => void; label?: string } = {}) {
+  const body = (
+    <>
       AWAITING · INSPECTION
       <div className="sub">NO ENTRY ON RECORD</div>
-    </div>
+    </>
+  )
+  if (!onClick) return <div className="stamp awaiting">{body}</div>
+  return (
+    <button type="button" className="stamp awaiting is-action" onClick={onClick} aria-label={label}>
+      {body}
+    </button>
   )
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { deriveMode, formatStampDate, statusLine } from './stamps'
-import { roleLine, shakespeare } from '@/collections/shakespeare/collection'
+import { roleLine, shakespeare, splitLocation } from '@/collections/shakespeare/collection'
 import { ballparks } from '@/collections/ballparks/collection'
 import { getItem } from '@/engine/items'
 import type { Stamp } from '@/types/stamp'
@@ -62,7 +62,26 @@ describe('stamps render helpers', () => {
         lead: 'Royal Shakespeare Co.',
         meta: 'Barbican · London · Dir. Robert Icke',
       })
-      expect(ledger({ venue: 'Barbican' })).toEqual({ lead: '', meta: 'Barbican' })
+      expect(ledger({ venue: 'Barbican' })).toEqual({ lead: 'Barbican', meta: '' })
+    })
+
+    it('a free-form location splits into place over locale', () => {
+      expect(face({ location: 'Barbican, London' })).toEqual({
+        place: 'Barbican',
+        locale: 'London',
+      })
+      expect(face({ location: 'Stratford' })).toEqual({ place: 'Stratford', locale: '' })
+      expect(splitLocation('Shakespeare in the Park, Delacorte, NYC')).toEqual({
+        place: 'Shakespeare in the Park, Delacorte',
+        locale: 'NYC',
+      })
+    })
+
+    it('ledger leads with the location on new stamps', () => {
+      expect(ledger({ location: 'Barbican, London' })).toEqual({
+        lead: 'Barbican, London',
+        meta: '',
+      })
     })
 
     it('role prefers director, then lead actor, else empty', () => {

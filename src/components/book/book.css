@@ -864,30 +864,6 @@
     align-items: center;
     gap: 12px;
   }
-  .record-btn {
-    font-size: 9px;
-    letter-spacing: 0.2em;
-    padding: 6px 10px;
-    border: 1px solid var(--ink-faint);
-    color: var(--ink);
-    background: transparent;
-    cursor: pointer;
-    white-space: nowrap;
-    transition:
-      border-color 160ms ease-out,
-      color 160ms ease-out;
-  }
-  .record-btn.is-empty {
-    border: 1px dashed var(--vermilion);
-    color: var(--vermilion);
-  }
-  .record-btn:hover,
-  .record-btn:focus-visible {
-    border-color: var(--vermilion);
-    color: var(--vermilion);
-    outline: none;
-  }
-
   /* ── navigation ── */
   .book-nav {
     position: absolute;

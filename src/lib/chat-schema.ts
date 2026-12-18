@@ -63,8 +63,41 @@ export function extractJson(text: string): unknown {
   return null
 }
 
-/** Parse + validate the model's text response. Throws if not parseable. */
+/** Every top-level {...} in the text that parses as JSON, in order. */
+export function jsonObjects(text: string): unknown[] {
+  const out: unknown[] = []
+  let depth = 0
+  let start = -1
+  let inString = false
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]
+    if (inString) {
+      if (ch === '\\') i++
+      else if (ch === '"') inString = false
+    } else if (ch === '"' && depth > 0) inString = true
+    else if (ch === '{') {
+      if (depth === 0) start = i
+      depth++
+    } else if (ch === '}' && depth > 0 && --depth === 0) {
+      try {
+        out.push(JSON.parse(text.slice(start, i + 1)))
+      } catch {
+        // not JSON after all; keep scanning
+      }
+    }
+  }
+  return out
+}
+
+/** Parse + validate the model's text response. Throws if not parseable.
+ * The model sometimes corrects itself and answers twice; the last answer
+ * that fits the schema wins. */
 export function parseAIResponse(rawText: string): AIResponse {
+  const candidates = jsonObjects(rawText).reverse()
+  for (const c of candidates) {
+    const ok = aiResponseSchema.safeParse(c)
+    if (ok.success) return ok.data
+  }
   const json = extractJson(rawText)
   if (!json) throw new Error('Model returned no valid JSON')
   const result = aiResponseSchema.safeParse(json)

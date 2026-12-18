@@ -253,7 +253,10 @@ export function ItemRegisterPage({
             className="stamp-slot"
             style={{ left: '50%', top: '46%', transform: 'translate(-50%, -50%) rotate(-6deg)' }}
           >
-            <StampAwaiting />
+            <StampAwaiting
+              onClick={() => onRecord(item.id)}
+              label={`Record ${collection.vocab.visit}`}
+            />
           </div>
         ) : (
           <StampCluster
@@ -308,13 +311,6 @@ export function ItemRegisterPage({
           <span className="mono-tiny" style={{ flex: 1, minWidth: 0 }}>
             {statusLine(collection, mode, stamps.length)}
           </span>
-          <button
-            type="button"
-            onClick={() => onRecord(item.id)}
-            className={`mono-cap record-btn ${mode === 'unstamped' ? 'is-empty' : ''}`}
-          >
-            + Record {collection.vocab.visit}
-          </button>
         </div>
       </div>
     </div>

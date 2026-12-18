@@ -50,6 +50,16 @@ const pad = (n: number) => String(n).padStart(2, '0')
 /** "Barbican · London" */
 const venueLine = (f: VisitFields) => [f.venue, f.city].filter(Boolean).join(' · ')
 
+/** "Barbican, London" → Barbican over London; a single part is the place. */
+export function splitLocation(location: string): { place: string; locale: string } {
+  const parts = location
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean)
+  if (parts.length < 2) return { place: parts[0] ?? '', locale: '' }
+  return { place: parts.slice(0, -1).join(', '), locale: parts[parts.length - 1] }
+}
+
 /** "Dir. Robert Icke" or "Lead — Adjoa Andoh"; empty if neither. */
 export function roleLine(f: VisitFields): string {
   if (f.director) return `Dir. ${f.director}`
@@ -103,41 +113,32 @@ export const shakespeare: Collection = {
   },
 
   visit: {
+    // One free-form "where", plus notes for anything else. Older stamps
+    // carry company / venue / city / director / lead; face and ledger
+    // still read those so nothing already recorded changes.
     fields: [
       {
-        key: 'productionCompany',
-        label: 'Production company',
-        placeholder: 'Royal Shakespeare Co.',
-        hint: '<name>',
+        key: 'location',
+        label: 'Where',
+        placeholder: 'Barbican, London',
+        hint: '<where they saw it, as "Venue, City" using only what they said — do not expand names or add a country or anything they did not say>',
         requiredOnIntake: true,
       },
-      {
-        key: 'venue',
-        label: 'Venue',
-        placeholder: 'Barbican',
-        hint: '<building/space>',
-        requiredOnIntake: true,
-      },
-      {
-        key: 'city',
-        label: 'City',
-        placeholder: 'London',
-        hint: '<city name>',
-        requiredOnIntake: true,
-      },
-      { key: 'director', label: 'Director', placeholder: 'Robert Icke', hint: '<name>' },
-      { key: 'leadActor', label: 'Lead actor', placeholder: 'Adjoa Andoh', hint: '<name>' },
     ],
-    notesPlaceholder: 'Standing, gallery, or any detail worth keeping.',
-    face: (f) => ({
-      place: f.venue || f.productionCompany || 'Venue unrecorded',
-      locale: f.city ?? '',
-    }),
-    ledger: (f) => ({
-      lead: f.productionCompany ?? '',
-      meta: [venueLine(f), roleLine(f)].filter(Boolean).join(' · '),
-    }),
-    leadFallback: 'Company unrecorded',
+    tellPlaceholder: 'The Globe last June with Sam. Standing, and it rained all through Act 3.',
+    notesPlaceholder: 'Company, cast, where you sat — anything worth keeping.',
+    face: (f) => {
+      if (f.location) return splitLocation(f.location)
+      return { place: f.venue || f.productionCompany || 'Venue unrecorded', locale: f.city ?? '' }
+    },
+    ledger: (f) => {
+      const where = f.location || venueLine(f)
+      if (f.productionCompany) {
+        return { lead: f.productionCompany, meta: [where, roleLine(f)].filter(Boolean).join(' · ') }
+      }
+      return { lead: where, meta: roleLine(f) }
+    },
+    leadFallback: 'Place unrecorded',
   },
 
   categories: CATEGORIES,

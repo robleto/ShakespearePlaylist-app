@@ -99,6 +99,7 @@ export const ballparks: Collection = {
       },
       { key: 'seats', label: 'Seats', placeholder: 'Sec 112 · Row F', hint: '<section/row/seat>' },
     ],
+    tellPlaceholder: 'Wrigley with Dad in August 2019, Cubs beat the Cardinals 5–3.',
     notesPlaceholder: 'Who you went with, the play of the game, what you ate.',
     face: (f, item) => ({ place: versus(f) || park(item).team, locale: park(item).location }),
     ledger: (f) => ({
