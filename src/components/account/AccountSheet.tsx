@@ -35,14 +35,7 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
       role="dialog"
       aria-modal="true"
       aria-label={status === 'signed-in' ? 'Account' : 'Sign in'}
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 70,
-        display: 'flex',
-        alignItems: 'flex-end',
-        justifyContent: 'center',
-      }}
+      className="account-sheet"
     >
       <button
         type="button"
@@ -57,20 +50,7 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
           cursor: 'pointer',
         }}
       />
-      <div
-        className="page"
-        style={{
-          position: 'relative',
-          width: '100%',
-          maxWidth: 420,
-          maxHeight: '92vh',
-          overflowY: 'auto',
-          padding: '20px 20px 24px',
-          borderTop: '2px solid var(--ink)',
-          animation: 'sheet-in 220ms ease-out',
-          paddingBottom: 'calc(24px + env(safe-area-inset-bottom, 0px))',
-        }}
-      >
+      <div className="page account-sheet-card">
         {status === 'signed-in' ? (
           <AccountView onClose={onClose} />
         ) : (
@@ -121,6 +101,23 @@ function SignInView({ onClose }: { onClose: () => void }) {
   const count = stamps.length
   const { visit, visits } = collection.vocab
 
+  async function handleGoogle() {
+    setError(null)
+    setBusy(true)
+    try {
+      // Leaves the site for Google and comes back to this page signed in.
+      const { error } = await authClient.signIn.social({
+        provider: 'google',
+        callbackURL: window.location.href,
+      })
+      if (error) setError(messageFor(error, mode))
+    } catch {
+      setError('Could not reach Google. Check your connection and try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <form onSubmit={handleSubmit}>
       <Header
@@ -132,6 +129,23 @@ function SignInView({ onClose }: { onClose: () => void }) {
           ? `The ${count} ${count === 1 ? visit : visits} stamped in this browser will be saved to your passport.`
           : 'Keep your stamps safe and see them on every device.'}
       </Header>
+
+      <button
+        type="button"
+        onClick={handleGoogle}
+        disabled={busy}
+        className="mono-cap"
+        style={googleButton(busy)}
+      >
+        <GoogleMark />
+        CONTINUE WITH GOOGLE
+      </button>
+
+      <div className="mono-tiny" style={orRule}>
+        <span style={orLine} />
+        OR WITH EMAIL
+        <span style={orLine} />
+      </div>
 
       {mode === 'sign-up' && (
         <Field label="Holder name">
@@ -423,3 +437,55 @@ const linkButton: React.CSSProperties = {
   textUnderlineOffset: 3,
   cursor: 'pointer',
 }
+
+function GoogleMark() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 48 48" aria-hidden="true">
+      <path
+        fill="#EA4335"
+        d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"
+      />
+      <path
+        fill="#4285F4"
+        d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z"
+      />
+      <path
+        fill="#34A853"
+        d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"
+      />
+    </svg>
+  )
+}
+
+function googleButton(busy: boolean): React.CSSProperties {
+  return {
+    width: '100%',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    fontSize: 10,
+    padding: '11px 8px',
+    border: '1px solid var(--ink-faint)',
+    color: 'var(--ink)',
+    background: 'var(--paper-deep)',
+    cursor: busy ? 'wait' : 'pointer',
+    fontWeight: 600,
+    opacity: busy ? 0.7 : 1,
+  }
+}
+
+const orRule: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 10,
+  fontSize: 8,
+  margin: '14px 0 12px',
+  color: 'var(--ink-soft)',
+}
+
+const orLine: React.CSSProperties = { flex: 1, height: 1, background: 'var(--ink-faint)' }
