@@ -1,11 +1,11 @@
 'use client'
 
 import { useRef } from 'react'
-import { useRouter } from 'next/navigation'
 import { getItem } from '@/engine/items'
 import { useCollection } from '@/collections/context'
 import { type Location, locationHref, nextLocation, prevLocation } from '@/lib/navigation'
 import { usePageTurn } from '@/hooks/usePageTurn'
+import { useBookGo } from '@/hooks/useBookNav'
 import { ItemPageView } from '@/components/passport/ItemPageView'
 import { CoverFace } from './BookPages'
 
@@ -29,13 +29,13 @@ const SWIPE_COMMIT = 56
 
 export function MobileBook() {
   const collection = useCollection()
-  const router = useRouter()
+  const bookGo = useBookGo()
   const { shown, turn, settledOn, finish } = usePageTurn()
   // Start point plus the last point seen, so a gesture the browser
   // cancels mid-way (touchcancel, no touchend) can still be judged.
   const touch = useRef<{ x: number; y: number; lx: number; ly: number } | null>(null)
 
-  const go = (loc: Location) => router.push(locationHref(collection, loc))
+  const go = (loc: Location) => bookGo(locationHref(collection, loc))
 
   function pageFor(loc: Location): React.ReactNode {
     if (loc.kind === 'item') {

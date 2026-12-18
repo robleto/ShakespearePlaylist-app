@@ -1,15 +1,16 @@
 'use client'
 
 import { useEffect, useReducer } from 'react'
-import { usePathname } from 'next/navigation'
 import { type Location, locationFromPath, locationIndex } from '@/lib/navigation'
 import { useCollection } from '@/collections/context'
+import { useBookPath } from './useBookNav'
 
 /*
  * Page-turn state shared by the phone and desktop books.
  *
  * The route is the source of truth (/ = closed cover, /<segment>/[id] =
- * that item). When it changes we hold the old location long enough to animate
+ * that item), read through useBookPath so a requested turn starts before
+ * the route lands. When it changes we hold the old location long enough to animate
  * one leaf turning, then commit. A new turn while one is mid-air lands
  * the current one instantly and starts the next from where it was headed.
  */
@@ -39,7 +40,7 @@ function reducer(state: State, action: Action): State {
 
 export function usePageTurn() {
   const collection = useCollection()
-  const pathname = usePathname()
+  const pathname = useBookPath()
   const target = locationFromPath(collection, pathname)
   const [state, dispatch] = useReducer(reducer, target, (t) => ({ shown: t, turn: null, seq: 0 }))
 

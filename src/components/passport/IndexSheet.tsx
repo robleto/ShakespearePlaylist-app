@@ -6,6 +6,7 @@ import { useCollection } from '@/collections/context'
 import { itemsOf } from '@/engine/items'
 import { itemHref } from '@/lib/navigation'
 import { usePlaybook } from '@/hooks/usePlaybook'
+import { useBookGo } from '@/hooks/useBookNav'
 import { useAccount } from '@/components/account/AccountProvider'
 
 export function IndexSheet({
@@ -20,6 +21,7 @@ export function IndexSheet({
   const collection = useCollection()
   const ITEMS = itemsOf(collection)
   const { stamps } = usePlaybook()
+  const go = useBookGo()
 
   // Lock body scroll while open + close on Escape
   useEffect(() => {
@@ -151,7 +153,12 @@ export function IndexSheet({
                   <li key={item.id}>
                     <Link
                       href={itemHref(collection, item.id)}
-                      onClick={onClose}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+                        e.preventDefault()
+                        onClose()
+                        go(itemHref(collection, item.id))
+                      }}
                       style={{
                         display: 'grid',
                         gridTemplateColumns: 'auto 1fr auto',

@@ -1,87 +1,46 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { IndexSheet } from './IndexSheet'
 import { ChatSheet } from './ChatSheet'
-import { isCoverPath, itemIdFromPath } from '@/lib/navigation'
+import { itemIdFromPath, locationFromPath, locationIndex } from '@/lib/navigation'
+import { itemsOf } from '@/engine/items'
 import { useCollection } from '@/collections/context'
+import { useBookPath } from '@/hooks/useBookNav'
 
+/*
+ * The book's own controls: open the index, record a visit.
+ *
+ * Phones: a slim strip under the page. Wider screens: one small pill
+ * under the book that also carries the page counter. Going home is the
+ * site header's job (and a swipe back), so it has no button here.
+ */
 export function AppChrome() {
   const [indexOpen, setIndexOpen] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
   const collection = useCollection()
-  const pathname = usePathname()
-  const onCover = isCoverPath(collection, pathname)
-  const currentItemId = itemIdFromPath(collection, pathname)
+  const path = useBookPath()
+  const currentItemId = itemIdFromPath(collection, path)
+  const loc = locationFromPath(collection, path)
+  const counter =
+    loc.kind === 'cover'
+      ? 'Cover'
+      : `${String(locationIndex(collection, loc)).padStart(2, '0')} / ${itemsOf(collection).length}`
 
   return (
     <>
-      <nav
-        aria-label="Passport"
-        style={{
-          position: 'fixed',
-          left: 0,
-          right: 0,
-          bottom: 0,
-          padding: '10px 16px calc(10px + env(safe-area-inset-bottom, 0px))',
-          background: 'var(--paper)',
-          borderTop: '1px solid var(--ink)',
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr 1fr',
-          gap: 8,
-          zIndex: 40,
-        }}
-      >
-        <Link
-          href="/"
-          aria-current={onCover ? 'page' : undefined}
-          className="mono-cap"
-          style={{
-            textAlign: 'center',
-            padding: '9px 6px',
-            border: `1px solid ${onCover ? 'var(--ink)' : 'var(--ink-faint)'}`,
-            color: 'var(--ink)',
-            textDecoration: 'none',
-            background: onCover ? 'var(--paper-deep)' : 'transparent',
-            fontSize: 10,
-          }}
-        >
-          HOME
-        </Link>
-        <button
-          type="button"
-          onClick={() => setChatOpen(true)}
-          className="mono-cap"
-          style={{
-            textAlign: 'center',
-            padding: '9px 6px',
-            border: '1px solid var(--ink)',
-            color: 'var(--paper)',
-            background: 'var(--ink)',
-            cursor: 'pointer',
-            fontSize: 10,
-            fontWeight: 600,
-          }}
-        >
-          INTAKE
+      <nav aria-label="Passport" className="book-dock">
+        <button type="button" className="dock-btn dock-index" onClick={() => setIndexOpen(true)}>
+          <svg viewBox="0 0 16 16" aria-hidden>
+            <path d="M2 4h12M2 8h12M2 12h8" />
+          </svg>
+          Index
         </button>
-        <button
-          type="button"
-          onClick={() => setIndexOpen(true)}
-          className="mono-cap"
-          style={{
-            textAlign: 'center',
-            padding: '9px 6px',
-            border: '1px solid var(--ink-faint)',
-            color: 'var(--ink)',
-            background: 'transparent',
-            cursor: 'pointer',
-            fontSize: 10,
-          }}
-        >
-          INDEX
+        <span className="dock-counter" aria-live="polite">
+          {counter}
+        </span>
+        <button type="button" className="dock-btn dock-record" onClick={() => setChatOpen(true)}>
+          <span aria-hidden>+</span> Record {collection.vocab.visit}
         </button>
       </nav>
       <IndexSheet

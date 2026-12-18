@@ -1,18 +1,12 @@
 'use client'
 
 import { useCallback, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import type { Stamp } from '@/types/stamp'
-import { getItem, itemsOf } from '@/engine/items'
+import { getItem } from '@/engine/items'
 import { useCollection } from '@/collections/context'
-import {
-  type Location,
-  locationHref,
-  locationIndex,
-  nextLocation,
-  prevLocation,
-} from '@/lib/navigation'
+import { type Location, locationHref, nextLocation, prevLocation } from '@/lib/navigation'
 import { usePageTurn } from '@/hooks/usePageTurn'
+import { useBookGo } from '@/hooks/useBookNav'
 import { StampSheet } from '@/components/passport/StampSheet'
 import { CoverFace, ItemDetailsPage, ItemRegisterPage } from './BookPages'
 
@@ -36,7 +30,7 @@ type SheetMode = { kind: 'new'; itemId: string } | { kind: 'edit'; stamp: Stamp 
 
 export function DesktopBook() {
   const collection = useCollection()
-  const router = useRouter()
+  const bookGo = useBookGo()
   const { shown, turn: flip, settledOn, finish } = usePageTurn()
   const [sheetMode, setSheetMode] = useState<SheetMode>(null)
 
@@ -61,12 +55,7 @@ export function DesktopBook() {
   const baseLeft = flip ? leftOf(flip.dir === 'fwd' ? flip.from : flip.to) : leftOf(shown)
   const baseRight = flip ? rightOf(flip.dir === 'fwd' ? flip.to : flip.from) : rightOf(shown)
 
-  const counter =
-    settledOn.kind === 'cover'
-      ? 'Cover'
-      : `${String(locationIndex(collection, settledOn)).padStart(2, '0')} / ${itemsOf(collection).length}`
-
-  const go = (loc: Location) => router.push(locationHref(collection, loc))
+  const go = (loc: Location) => bookGo(locationHref(collection, loc))
 
   return (
     <div className="desktop-book" aria-label="Passport">
@@ -123,10 +112,6 @@ export function DesktopBook() {
             <path d="m6 3 5 5-5 5" />
           </svg>
         </button>
-      </div>
-
-      <div className="book-counter mono-cap" aria-live="polite">
-        {counter}
       </div>
 
       <StampSheet mode={sheetMode} onClose={closeSheet} />

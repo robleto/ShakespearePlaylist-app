@@ -292,6 +292,11 @@
   min-height: var(--pp-lines-min, 84px); /* label + the first lines; the rest scrolls */
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* the last lines fade out instead of being sliced mid-sentence, which
+   * reads as "more below" (it scrolls) rather than as a rendering fault */
+  padding-bottom: 18px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
 }
 
 /* Spec as a 2×2 grid of label-over-value cells, like the desktop data
@@ -360,6 +365,8 @@
   transform-style: preserve-3d;
   animation: var(--mb-turn) var(--mb-ease) forwards;
   pointer-events: none;
+  /* one layer for the whole turn: text stays steady as it swings */
+  will-change: transform;
 }
 .mb-leaf.fwd {
   animation-name: mb-turn-away;
@@ -566,6 +573,7 @@
     width: 50%;
     z-index: 6;
     transform-style: preserve-3d;
+    will-change: transform;
     animation-duration: var(--turn);
     animation-timing-function: var(--turn-ease);
     animation-fill-mode: forwards;
@@ -931,19 +939,6 @@
   }
   .book-nav.next:hover {
     transform: translateX(2px);
-  }
-
-  .book-counter {
-    background: var(--paper);
-    box-shadow: 0 4px 12px -6px rgba(27, 39, 66, 0.45);
-    font-size: 9px;
-    letter-spacing: 0.24em;
-    color: var(--ink-soft);
-    padding: 6px 14px;
-    border: 1px solid var(--ink-hair);
-    border-radius: 999px;
-    min-width: 72px;
-    text-align: center;
   }
 }
 
