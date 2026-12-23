@@ -76,7 +76,12 @@ export type Collection = {
   itemSegment: string
 
   /** Favicon set under /public. Sizes as in the <link> tags. */
-  icons: { svg: string; apple?: string }
+  icons: {
+    svg: string
+    apple?: string
+    /** Home-screen app icons (PNG): 192 and 512 square, plus a 512 maskable with the mark in the safe zone. */
+    app?: { size192: string; size512: string; maskable512: string }
+  }
 
   site: {
     /** Tab title and metadata: "Shakespeare Productions". */

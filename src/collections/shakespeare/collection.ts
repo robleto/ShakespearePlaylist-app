@@ -72,7 +72,15 @@ export const shakespeare: Collection = {
   // Predates collections; kept so existing holders keep their stamps.
   storageKey: 'playbook:v1',
   itemSegment: 'play',
-  icons: { svg: '/brand/shakespeare/icon.svg', apple: '/brand/shakespeare/apple-icon.png' },
+  icons: {
+    svg: '/brand/shakespeare/icon.svg',
+    apple: '/brand/shakespeare/apple-icon.png',
+    app: {
+      size192: '/brand/shakespeare/icon-192.png',
+      size512: '/brand/shakespeare/icon-512.png',
+      maskable512: '/brand/shakespeare/icon-maskable-512.png',
+    },
+  },
 
   site: {
     name: 'Shakespeare Productions',

@@ -12,6 +12,7 @@ import { CollectionProvider } from '@/collections/context'
 import { AccountProvider } from '@/components/account/AccountProvider'
 import { authEnabled } from '@/lib/auth/enabled'
 import GoogleAnalytics from '../GoogleAnalytics'
+import { RegisterServiceWorker } from '@/components/RegisterServiceWorker'
 
 /*
  * Root layout, one per collection. Requests arrive here through
@@ -73,6 +74,9 @@ export function generateMetadata({ params }: Params): Metadata {
       icon: [{ url: c.icons.svg, type: 'image/svg+xml' }],
       ...(c.icons.apple ? { apple: c.icons.apple } : {}),
     },
+    manifest: '/api/manifest',
+    // iOS reads these, not the manifest, for a home-screen launch.
+    appleWebApp: { capable: true, title: c.site.mark[0], statusBarStyle: 'black' },
   }
 }
 
@@ -80,6 +84,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
+  themeColor: '#0e0d0c',
 }
 
 export default function RootLayout({ children, params }: Params & { children: React.ReactNode }) {
@@ -90,6 +95,7 @@ export default function RootLayout({ children, params }: Params & { children: Re
     <html lang="en" data-edition="light" data-collection={c.id} className={fonts}>
       <body>
         <GoogleAnalytics />
+        <RegisterServiceWorker />
         <CollectionProvider id={c.id as CollectionId}>
           <AccountProvider enabled={authEnabled()}>
             <StampDefs />
