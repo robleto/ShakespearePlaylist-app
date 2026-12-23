@@ -1392,3 +1392,83 @@ body {
     opacity: 1;
   }
 }
+
+/* ── Device-only notice: stamps not yet in an account ──────────────
+ * Phones: a strip sitting on top of the dock. ≥600px: a small tag
+ * floating just above the dock pill. */
+.device-notice {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--chrome-height) + env(safe-area-inset-bottom, 0px));
+  z-index: 41;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px 7px 14px;
+  background: var(--paper-deep);
+  border-top: 1px solid var(--ink-hair);
+  border-left: 3px solid var(--vermilion);
+  font-family: var(--font-mono), monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+  animation: account-sheet-in 220ms ease-out;
+}
+.device-notice-text {
+  flex: 1;
+  min-width: 0;
+}
+.device-notice-text strong {
+  color: var(--vermilion-ink);
+  font-weight: 600;
+}
+.device-notice-cta {
+  flex: none;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.device-notice-cta:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.device-notice-x {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.device-notice-cta:focus-visible,
+.device-notice-x:focus-visible {
+  outline: 1.5px solid var(--vermilion);
+  outline-offset: 2px;
+}
+@media (min-width: 600px) {
+  .device-notice {
+    left: 50%;
+    right: auto;
+    bottom: calc(18px + 52px);
+    transform: translateX(-50%);
+    border: 1px solid var(--ink-hair);
+    border-left: 3px solid var(--vermilion);
+    border-radius: 6px;
+    white-space: nowrap;
+    box-shadow: 0 8px 18px -12px rgba(27, 39, 66, 0.55);
+    animation: none;
+  }
+}

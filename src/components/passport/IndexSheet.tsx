@@ -8,6 +8,7 @@ import { itemHref } from '@/lib/navigation'
 import { usePlaybook } from '@/hooks/usePlaybook'
 import { useBookGo } from '@/hooks/useBookNav'
 import { useAccount } from '@/components/account/AccountProvider'
+import { downloadStamps } from '@/lib/export-stamps'
 
 export function IndexSheet({
   open,
@@ -241,7 +242,10 @@ export function IndexSheet({
           }}
         >
           <span>{vocab.indexFooter}</span>
-          <HolderLink />
+          <span style={{ display: 'flex', gap: 12 }}>
+            <ExportLink />
+            <HolderLink />
+          </span>
         </footer>
       </div>
 
@@ -258,6 +262,32 @@ export function IndexSheet({
         }
       `}</style>
     </div>
+  )
+}
+
+/* Save every stamp to a spreadsheet file, signed in or not. */
+function ExportLink() {
+  const collection = useCollection()
+  const { stamps } = usePlaybook()
+  if (stamps.length === 0) return null
+  return (
+    <button
+      type="button"
+      onClick={() => downloadStamps(collection, stamps)}
+      className="mono-tiny"
+      style={{
+        background: 'none',
+        border: 'none',
+        padding: 0,
+        fontSize: 'inherit',
+        color: 'var(--ink)',
+        cursor: 'pointer',
+        textDecoration: 'underline',
+        textUnderlineOffset: 2,
+      }}
+    >
+      EXPORT CSV
+    </button>
   )
 }
 

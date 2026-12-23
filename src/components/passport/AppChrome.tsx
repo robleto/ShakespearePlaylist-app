@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react'
 import { IndexSheet } from './IndexSheet'
 import { StampSheet, type StampSheetMode } from './StampSheet'
+import { DeviceOnlyNotice } from './DeviceOnlyNotice'
 import { itemIdFromPath, locationFromPath, locationIndex } from '@/lib/navigation'
 import { itemsOf } from '@/engine/items'
 import { useCollection } from '@/collections/context'
@@ -33,6 +34,7 @@ export function AppChrome() {
 
   return (
     <>
+      <DeviceOnlyNotice />
       <nav aria-label="Passport" className="book-dock">
         <button type="button" className="dock-btn dock-index" onClick={() => setIndexOpen(true)}>
           <svg viewBox="0 0 16 16" aria-hidden>

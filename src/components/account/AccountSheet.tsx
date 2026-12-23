@@ -7,6 +7,7 @@ import { authClient } from '@/lib/auth/client'
 import { usePlaybook } from '@/hooks/usePlaybook'
 import { useCollection } from '@/collections/context'
 import { useAccount } from './AccountProvider'
+import { downloadStamps } from '@/lib/export-stamps'
 
 type Mode = 'sign-in' | 'sign-up'
 
@@ -207,6 +208,7 @@ function SignInView({ onClose }: { onClose: () => void }) {
 
 function AccountView({ onClose }: { onClose: () => void }) {
   const { user, signOut } = useAccount()
+  const collection = useCollection()
   const { account, unsaved, stamps } = usePlaybook()
   const [busy, setBusy] = useState(false)
 
@@ -258,6 +260,16 @@ function AccountView({ onClose }: { onClose: () => void }) {
             : 'All saved'}
         </dd>
       </dl>
+
+      <button
+        type="button"
+        onClick={() => downloadStamps(collection, stamps)}
+        disabled={stamps.length === 0}
+        className="mono-cap"
+        style={{ ...primaryButton(false), marginBottom: 8 }}
+      >
+        DOWNLOAD MY STAMPS (CSV)
+      </button>
 
       <button
         type="button"
