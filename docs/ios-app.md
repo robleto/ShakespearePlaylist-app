@@ -65,8 +65,8 @@ library from building.
 Apple rejects a plain website in a wrapper (guideline 4.2), and there are rules
 for apps with accounts. Still to do:
 
-- [ ] **Sign in with Apple (4.8):** code is in, and it switches on once the
-      Services ID step below is done.
+- [x] **Sign in with Apple (4.8):** live on the website and in the app, through
+      the browser sheet.
 - [x] **In-app account deletion (5.1.1(v)):** Account → Delete account, then
       type DELETE. `POST /api/account/delete` removes the passports (stamps
       cascade) and the `neon_auth` user (sessions and linked sign-ins cascade)
@@ -102,10 +102,9 @@ On the website, both providers use the normal redirect.
 Guideline 4.8 requires it in the app because the app offers Google. Apple's
 web flow needs a **Services ID** as the provider's client ID.
 
-1. **Identifiers:** turn on Sign in with Apple for `com.shakespeareplaylist.app`.
-   Done.
+1. **Identifiers:** Sign in with Apple is on for `com.shakespeareplaylist.app`.
 2. **Keys:** the Sign in with Apple key, Key ID `KXJ7CS5K22`. Done.
-3. **Identifiers → + → Services IDs:** create `com.shakespeareplaylist.web` and
+3. **Identifiers → + → Services IDs:** created `com.shakespeareplaylist.web` and
    turn on Sign in with Apple. Under Configure, pick
    `com.shakespeareplaylist.app` as the primary App ID, then add:
    - Domain: `ep-square-truth-avrxe9s3.neonauth.c-11.us-east-1.aws.neon.tech`
@@ -120,5 +119,4 @@ web flow needs a **Services ID** as the provider's client ID.
      --apple-team-id WNJ76895SD --apple-key-id KXJ7CS5K22
    ```
 
-5. **Netlify:** set `NEXT_PUBLIC_APPLE_SIGN_IN=1` and redeploy. The button then
-   shows on the website and in the app.
+All done 2026-12-23. The button shows on the website and in the app.

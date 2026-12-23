@@ -10,7 +10,7 @@ import { useAccount } from './AccountProvider'
 import { downloadStamps } from '@/lib/export-stamps'
 import { isNativeApp } from '@/lib/native'
 import { startNativeOAuth } from '@/lib/native-oauth'
-import { AppleSignInButton, useAppleSignIn } from './AppleSignInButton'
+import { AppleSignInButton } from './AppleSignInButton'
 
 type Mode = 'sign-in' | 'sign-up'
 
@@ -75,7 +75,6 @@ function SignInView({ onClose }: { onClose: () => void }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const apple = useAppleSignIn()
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -143,7 +142,7 @@ function SignInView({ onClose }: { onClose: () => void }) {
       {/* Sign in with Apple sits first: App Store guideline 4.8 wants it
           offered as prominently as Google. In the app both run through the
           browser sheet (src/lib/native-oauth.ts). */}
-      {apple && <AppleSignInButton />}
+      <AppleSignInButton />
       <button
         type="button"
         onClick={handleGoogle}

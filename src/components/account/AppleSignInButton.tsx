@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useSyncExternalStore } from 'react'
+import { useState } from 'react'
 import { authClient } from '@/lib/auth/client'
 import { isNativeApp } from '@/lib/native'
 import { startNativeOAuth } from '@/lib/native-oauth'
@@ -10,24 +10,10 @@ import { startNativeOAuth } from '@/lib/native-oauth'
  * because the app offers Google, and the website offers it too.
  *
  * Neon's hosted auth runs every social sign-in as a redirect, so this is
- * Apple's web flow, with a Services ID as the provider's client ID: in the
- * browser on the website, and through the browser sheet in the app (see
- * src/lib/native-oauth.ts).
- *
- * Hidden until NEXT_PUBLIC_APPLE_SIGN_IN=1, which is set once the provider
- * is configured in Neon.
+ * Apple's web flow, with the Services ID com.shakespeareplaylist.web as
+ * the provider's client ID: in the browser on the website, and through
+ * the browser sheet in the app (see src/lib/native-oauth.ts).
  */
-
-const enabled = process.env.NEXT_PUBLIC_APPLE_SIGN_IN === '1'
-const noSubscribe = () => () => {}
-
-export function useAppleSignIn(): boolean {
-  return useSyncExternalStore(
-    noSubscribe,
-    () => enabled,
-    () => false
-  )
-}
 
 // Apple's own mark, as its guidelines ask for on the button.
 function AppleLogo() {
