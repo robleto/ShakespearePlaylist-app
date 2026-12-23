@@ -9,6 +9,7 @@ import { useCollection } from '@/collections/context'
 import { useAccount } from './AccountProvider'
 import { downloadStamps } from '@/lib/export-stamps'
 import { isNativeApp } from '@/lib/native'
+import { startNativeOAuth } from '@/lib/native-oauth'
 import { AppleSignInButton, useAppleSignIn } from './AppleSignInButton'
 
 type Mode = 'sign-in' | 'sign-up'
@@ -109,6 +110,11 @@ function SignInView({ onClose }: { onClose: () => void }) {
     setError(null)
     setBusy(true)
     try {
+      if (isNativeApp()) {
+        // Google refuses the app's web view; run it in the browser sheet.
+        await startNativeOAuth('google')
+        return
+      }
       // Leaves the site for Google and comes back to this page signed in.
       const { error } = await authClient.signIn.social({
         provider: 'google',
@@ -134,39 +140,26 @@ function SignInView({ onClose }: { onClose: () => void }) {
           : 'Keep your stamps safe and see them on every device.'}
       </Header>
 
-      {/* In the iPhone app: Sign in with Apple (App Store guideline 4.8).
-          Google refuses sign-in inside an app's embedded web view, so it
-          is offered on the website only. */}
-      {apple && (
-        <>
-          <AppleSignInButton onSignedIn={onClose} />
-          <div className="mono-tiny" style={orRule}>
-            <span style={orLine} />
-            OR WITH EMAIL
-            <span style={orLine} />
-          </div>
-        </>
-      )}
-      {!isNativeApp() && (
-        <>
-          <button
-            type="button"
-            onClick={handleGoogle}
-            disabled={busy}
-            className="mono-cap"
-            style={googleButton(busy)}
-          >
-            <GoogleMark />
-            CONTINUE WITH GOOGLE
-          </button>
+      {/* Sign in with Apple sits first: App Store guideline 4.8 wants it
+          offered as prominently as Google. In the app both run through the
+          browser sheet (src/lib/native-oauth.ts). */}
+      {apple && <AppleSignInButton />}
+      <button
+        type="button"
+        onClick={handleGoogle}
+        disabled={busy}
+        className="mono-cap"
+        style={googleButton(busy)}
+      >
+        <GoogleMark />
+        CONTINUE WITH GOOGLE
+      </button>
 
-          <div className="mono-tiny" style={orRule}>
-            <span style={orLine} />
-            OR WITH EMAIL
-            <span style={orLine} />
-          </div>
-        </>
-      )}
+      <div className="mono-tiny" style={orRule}>
+        <span style={orLine} />
+        OR WITH EMAIL
+        <span style={orLine} />
+      </div>
 
       {mode === 'sign-up' && (
         <Field label="Holder name">

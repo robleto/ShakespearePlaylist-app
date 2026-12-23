@@ -36,8 +36,7 @@ do nothing.
 
 - **Haptics:** a success buzz when a new stamp is saved, and a light tap on an edit.
 - **Share sheet:** `shareText()` is ready but nothing calls it yet.
-- **Google sign-in:** hidden in the app, because Google refuses OAuth inside
-  embedded web views. Email sign-in works in the app.
+- **Google and Apple sign-in:** run in the system browser sheet. See below.
 - **Safe areas:** the page runs edge to edge (`contentInset: 'never'`). The top
   nav pads for the status bar with `env(safe-area-inset-top)` and the dock pads
   for the home indicator.
@@ -67,7 +66,7 @@ Apple rejects a plain website in a wrapper (guideline 4.2), and there are rules
 for apps with accounts. Still to do:
 
 - [ ] **Sign in with Apple (4.8):** code is in, and it switches on once the
-      setup below is done.
+      Services ID step below is done.
 - [x] **In-app account deletion (5.1.1(v)):** Account → Delete account, then
       type DELETE. `POST /api/account/delete` removes the passports (stamps
       cascade) and the `neon_auth` user (sessions and linked sign-ins cascade)
@@ -78,36 +77,48 @@ for apps with accounts. Still to do:
 - [ ] **More native value:** share a stamp or play through `shareText()`, and
       possibly widgets or reminders.
 
-## Sign in with Apple
+## Social sign-in in the app (Apple, Google)
 
-The app only, not the website: guideline 4.8 applies to the app, and the website
-keeps Google and email.
+Neon's hosted auth runs every social sign-in as a redirect and ignores native
+ID tokens (tested 2026-12-23: an `idToken` sign-in comes back as a redirect URL).
+Google also refuses OAuth inside an embedded web view. So both providers run in
+the system browser sheet, using Reawarding's bridge pattern
+(`src/lib/native-oauth.ts`):
 
-The native sheet returns an identity token whose audience is the bundle ID.
-Neon Auth's Apple provider uses its client ID as the audience it checks, so
-the provider is set up with the **bundle ID**, not a Services ID. The app then
-calls `authClient.signIn.social({ provider: 'apple', idToken })`, and Neon
-issues the session directly, with no web redirect. Code:
-`src/components/account/AppleSignInButton.tsx`.
-`ios/App/App/App.entitlements` turns the capability on.
+1. The app's web view calls `/api/auth/sign-in/social`. This sets Neon's
+   session-challenge cookie on shakespeareplaylist.com and returns the
+   provider URL.
+2. `@capacitor/browser` opens that URL in the sheet.
+3. Neon sends the sheet to `/auth/app-return?neon_auth_session_verifier=…`,
+   which bounces to `com.shakespeareplaylist.app://…`. That URL scheme is
+   registered in Info.plist.
+4. `NativeOAuthBridge` closes the sheet and loads the verifier in the web view,
+   where the challenge cookie is waiting, and Neon issues the session.
 
-To switch it on:
+On the website, both providers use the normal redirect.
 
-1. **Apple Developer → Identifiers → `com.shakespeareplaylist.app`:** turn on
-   Sign in with Apple.
-2. **Keys:** create a key with Sign in with Apple, using that App ID as its
-   primary App ID. Download the `.p8` and note its Key ID.
-3. **Neon:**
+## Sign in with Apple setup
+
+Guideline 4.8 requires it in the app because the app offers Google. Apple's
+web flow needs a **Services ID** as the provider's client ID.
+
+1. **Identifiers:** turn on Sign in with Apple for `com.shakespeareplaylist.app`.
+   Done.
+2. **Keys:** the Sign in with Apple key, Key ID `KXJ7CS5K22`. Done.
+3. **Identifiers → + → Services IDs:** create `com.shakespeareplaylist.web` and
+   turn on Sign in with Apple. Under Configure, pick
+   `com.shakespeareplaylist.app` as the primary App ID, then add:
+   - Domain: `ep-square-truth-avrxe9s3.neonauth.c-11.us-east-1.aws.neon.tech`
+   - Return URL:
+     `https://ep-square-truth-avrxe9s3.neonauth.c-11.us-east-1.aws.neon.tech/neondb/auth/callback/apple`
+4. **Neon:** point the provider at the Services ID:
 
    ```sh
-   neon neon-auth oauth-provider add --project-id green-snow-20904498 \
-     --provider-id apple --oauth-client-id com.shakespeareplaylist.app \
-     --oauth-client-secret-file AuthKey_XXXXXXXXXX.p8 \
-     --apple-team-id WNJ76895SD --apple-key-id XXXXXXXXXX
+   neon neon-auth oauth-provider update --project-id green-snow-20904498 \
+     --provider-id apple --oauth-client-id com.shakespeareplaylist.web \
+     --oauth-client-secret-file AuthKey_KXJ7CS5K22.p8 \
+     --apple-team-id WNJ76895SD --apple-key-id KXJ7CS5K22
    ```
 
-4. **Netlify:** set `NEXT_PUBLIC_APPLE_SIGN_IN=1` and redeploy. The button
-   appears in the app only, and only when the build has the plugin.
-
-The first real sign-in proves the setup. If Neon rejects the token, the
-fallback is the web flow with a Services ID.
+5. **Netlify:** set `NEXT_PUBLIC_APPLE_SIGN_IN=1` and redeploy. The button then
+   shows on the website and in the app.

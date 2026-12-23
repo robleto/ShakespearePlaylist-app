@@ -5,6 +5,7 @@ import { authClient } from '@/lib/auth/client'
 import { playbookStore } from '@/hooks/usePlaybook'
 import { useCollection } from '@/collections/context'
 import { AccountSheet } from './AccountSheet'
+import { NativeOAuthBridge } from './NativeOAuthBridge'
 
 /*
  * Who holds this passport. Signed out, stamps live only in this browser.
@@ -156,6 +157,7 @@ function EnabledAccountProvider({ children }: { children: React.ReactNode }) {
     <AccountContext.Provider value={value}>
       {children}
       <AccountSheet open={sheetOpen} onClose={() => setSheetOpen(false)} />
+      <NativeOAuthBridge />
     </AccountContext.Provider>
   )
 }

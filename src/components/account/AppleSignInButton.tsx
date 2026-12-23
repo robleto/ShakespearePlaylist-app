@@ -1,37 +1,32 @@
 'use client'
 
 import { useState, useSyncExternalStore } from 'react'
-import { Capacitor } from '@capacitor/core'
 import { authClient } from '@/lib/auth/client'
+import { isNativeApp } from '@/lib/native'
+import { startNativeOAuth } from '@/lib/native-oauth'
 
 /*
- * Sign in with Apple, in the iPhone app only. App Store guideline 4.8
- * requires it there because the site offers Google; the website keeps
- * Google and email.
+ * Sign in with Apple. App Store guideline 4.8 requires it in the app,
+ * because the app offers Google, and the website offers it too.
  *
- * The native sheet (Face ID, "Hide My Email") returns an identity token
- * whose audience is the app's bundle ID. Neon Auth's Apple provider is
- * set up with that bundle ID as its client ID, so it verifies the token
- * itself and issues the session: no web redirect, no custom URL scheme.
+ * Neon's hosted auth runs every social sign-in as a redirect, so this is
+ * Apple's web flow, with a Services ID as the provider's client ID: in the
+ * browser on the website, and through the browser sheet in the app (see
+ * src/lib/native-oauth.ts).
  *
  * Hidden until NEXT_PUBLIC_APPLE_SIGN_IN=1, which is set once the provider
- * exists in Neon, and in app builds that predate the plugin.
+ * is configured in Neon.
  */
 
-const BUNDLE_ID = 'com.shakespeareplaylist.app'
-
+const enabled = process.env.NEXT_PUBLIC_APPLE_SIGN_IN === '1'
 const noSubscribe = () => () => {}
-function available() {
-  return (
-    process.env.NEXT_PUBLIC_APPLE_SIGN_IN === '1' &&
-    Capacitor.isNativePlatform() &&
-    Capacitor.isPluginAvailable('SignInWithApple')
-  )
-}
 
-function randomNonce() {
-  const bytes = crypto.getRandomValues(new Uint8Array(16))
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+export function useAppleSignIn(): boolean {
+  return useSyncExternalStore(
+    noSubscribe,
+    () => enabled,
+    () => false
+  )
 }
 
 // Apple's own mark, as its guidelines ask for on the button.
@@ -43,12 +38,7 @@ function AppleLogo() {
   )
 }
 
-export function useAppleSignIn(): boolean {
-  // Known only in the app; the server render shows nothing.
-  return useSyncExternalStore(noSubscribe, available, () => false)
-}
-
-export function AppleSignInButton({ onSignedIn }: { onSignedIn: () => void }) {
+export function AppleSignInButton() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -56,39 +46,17 @@ export function AppleSignInButton({ onSignedIn }: { onSignedIn: () => void }) {
     setBusy(true)
     setError(null)
     try {
-      const { SignInWithApple } = await import('@capacitor-community/apple-sign-in')
-      const nonce = randomNonce()
-      const { response } = await SignInWithApple.authorize({
-        clientId: BUNDLE_ID,
-        redirectURI: window.location.origin,
-        scopes: 'email name',
-        nonce,
-      })
-      const { error } = await authClient.signIn.social({
-        provider: 'apple',
-        idToken: {
-          token: response.identityToken,
-          nonce,
-          // Apple sends the name only on the very first sign-in.
-          user:
-            response.givenName || response.familyName
-              ? {
-                  name: {
-                    firstName: response.givenName ?? undefined,
-                    lastName: response.familyName ?? undefined,
-                  },
-                }
-              : undefined,
-        },
-      })
-      if (error) throw new Error(error.message || 'Apple couldn’t sign you in. Try again.')
-      onSignedIn()
-    } catch (e) {
-      // Closing Apple's sheet isn't an error worth showing.
-      const message = e instanceof Error ? e.message : ''
-      if (!/cancel|1001/i.test(message)) {
-        setError(message || 'Apple couldn’t sign you in. Try again.')
+      if (isNativeApp()) {
+        await startNativeOAuth('apple')
+      } else {
+        const { error } = await authClient.signIn.social({
+          provider: 'apple',
+          callbackURL: window.location.href,
+        })
+        if (error) throw new Error(error.message || 'Apple couldn’t sign you in. Try again.')
       }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Apple couldn’t sign you in. Try again.')
     } finally {
       setBusy(false)
     }
@@ -109,6 +77,7 @@ export function AppleSignInButton({ onSignedIn }: { onSignedIn: () => void }) {
           gap: 10,
           fontSize: 10,
           padding: '12px 8px',
+          marginBottom: 8,
           border: '1px solid #000',
           color: '#fff',
           background: '#000',
@@ -124,7 +93,7 @@ export function AppleSignInButton({ onSignedIn }: { onSignedIn: () => void }) {
         <div
           role="alert"
           className="mono-cap"
-          style={{ color: 'var(--vermilion)', fontSize: 9, margin: '8px 0 0', lineHeight: 1.5 }}
+          style={{ color: 'var(--vermilion)', fontSize: 9, margin: '0 0 8px', lineHeight: 1.5 }}
         >
           ! {error}
         </div>
