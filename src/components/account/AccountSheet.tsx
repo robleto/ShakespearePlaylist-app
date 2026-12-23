@@ -9,6 +9,7 @@ import { useCollection } from '@/collections/context'
 import { useAccount } from './AccountProvider'
 import { downloadStamps } from '@/lib/export-stamps'
 import { isNativeApp } from '@/lib/native'
+import { AppleSignInButton, useAppleSignIn } from './AppleSignInButton'
 
 type Mode = 'sign-in' | 'sign-up'
 
@@ -73,6 +74,7 @@ function SignInView({ onClose }: { onClose: () => void }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const apple = useAppleSignIn()
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -132,8 +134,19 @@ function SignInView({ onClose }: { onClose: () => void }) {
           : 'Keep your stamps safe and see them on every device.'}
       </Header>
 
-      {/* Google refuses sign-in inside an app's embedded web view, so the
-          iPhone app offers email (and, once added, Sign in with Apple). */}
+      {/* In the iPhone app: Sign in with Apple (App Store guideline 4.8).
+          Google refuses sign-in inside an app's embedded web view, so it
+          is offered on the website only. */}
+      {apple && (
+        <>
+          <AppleSignInButton onSignedIn={onClose} />
+          <div className="mono-tiny" style={orRule}>
+            <span style={orLine} />
+            OR WITH EMAIL
+            <span style={orLine} />
+          </div>
+        </>
+      )}
       {!isNativeApp() && (
         <>
           <button
@@ -292,7 +305,113 @@ function AccountView({ onClose }: { onClose: () => void }) {
       >
         {busy ? 'SIGNING OUT…' : 'SIGN OUT'}
       </button>
+
+      <DeleteAccount />
     </div>
+  )
+}
+
+/*
+ * Closing the account for good: the App Store requires it in-app. Hidden
+ * behind a quiet link, then a typed confirmation, with the export offered
+ * first because nothing can be recovered afterwards.
+ */
+function DeleteAccount() {
+  const { deleteAccount } = useAccount()
+  const collection = useCollection()
+  const { stamps } = usePlaybook()
+  const [open, setOpen] = useState(false)
+  const [typed, setTyped] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const { visit, visits } = collection.vocab
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="play-sub"
+        style={{ ...linkButton, fontSize: 12, marginTop: 18 }}
+      >
+        Delete account
+      </button>
+    )
+  }
+
+  async function handleDelete() {
+    setBusy(true)
+    setError(null)
+    try {
+      await deleteAccount()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not delete the account.')
+      setBusy(false)
+    }
+  }
+
+  const count = stamps.length
+  return (
+    <section
+      aria-label="Delete account"
+      style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--ink-faint)' }}
+    >
+      <div className="mono-cap" style={{ fontSize: 9, color: 'var(--vermilion)' }}>
+        DELETE ACCOUNT
+      </div>
+      <p className="play-sub" style={{ fontSize: 13, margin: '6px 0 10px', color: 'var(--ink)' }}>
+        This removes your passport, its {count} {count === 1 ? visit : visits}, and your sign-in, on
+        every device. It cannot be undone.
+      </p>
+      {count > 0 && (
+        <button
+          type="button"
+          onClick={() => downloadStamps(collection, stamps)}
+          className="play-sub"
+          style={{ ...linkButton, margin: '0 0 10px', padding: 0, fontSize: 13 }}
+        >
+          Download my stamps first
+        </button>
+      )}
+      <Field label='Type "DELETE" to confirm'>
+        <input
+          type="text"
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          autoCapitalize="characters"
+          autoComplete="off"
+          spellCheck={false}
+          style={inputStyle}
+        />
+      </Field>
+      {error && <ErrorNote>{error}</ErrorNote>}
+      <button
+        type="button"
+        onClick={handleDelete}
+        disabled={busy || typed.trim().toUpperCase() !== 'DELETE'}
+        className="mono-cap"
+        style={{
+          ...primaryButton(busy),
+          background: 'var(--vermilion)',
+          borderColor: 'var(--vermilion)',
+          opacity: busy || typed.trim().toUpperCase() !== 'DELETE' ? 0.45 : 1,
+        }}
+      >
+        {busy ? 'DELETING…' : 'DELETE MY ACCOUNT'}
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setOpen(false)
+          setTyped('')
+          setError(null)
+        }}
+        className="play-sub"
+        style={linkButton}
+      >
+        Keep my account
+      </button>
+    </section>
   )
 }
 

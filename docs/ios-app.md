@@ -66,11 +66,48 @@ library from building.
 Apple rejects a plain website in a wrapper (guideline 4.2), and there are rules
 for apps with accounts. Still to do:
 
-- [ ] **Sign in with Apple (4.8):** required because the site offers Google
-      sign-in.
-- [ ] **In-app account deletion (5.1.1(v)):** the site has none yet.
+- [ ] **Sign in with Apple (4.8):** code is in, and it switches on once the
+      setup below is done.
+- [x] **In-app account deletion (5.1.1(v)):** Account → Delete account, then
+      type DELETE. `POST /api/account/delete` removes the passports (stamps
+      cascade) and the `neon_auth` user (sessions and linked sign-ins cascade)
+      in one transaction.
 - [ ] **Privacy policy URL**
 - [ ] **Demo account for review**, with sample stamps
 - [ ] **Screenshots and listing**
 - [ ] **More native value:** share a stamp or play through `shareText()`, and
       possibly widgets or reminders.
+
+## Sign in with Apple
+
+The app only, not the website: guideline 4.8 applies to the app, and the website
+keeps Google and email.
+
+The native sheet returns an identity token whose audience is the bundle ID.
+Neon Auth's Apple provider uses its client ID as the audience it checks, so
+the provider is set up with the **bundle ID**, not a Services ID. The app then
+calls `authClient.signIn.social({ provider: 'apple', idToken })`, and Neon
+issues the session directly, with no web redirect. Code:
+`src/components/account/AppleSignInButton.tsx`.
+`ios/App/App/App.entitlements` turns the capability on.
+
+To switch it on:
+
+1. **Apple Developer → Identifiers → `com.shakespeareplaylist.app`:** turn on
+   Sign in with Apple.
+2. **Keys:** create a key with Sign in with Apple, using that App ID as its
+   primary App ID. Download the `.p8` and note its Key ID.
+3. **Neon:**
+
+   ```sh
+   neon neon-auth oauth-provider add --project-id green-snow-20904498 \
+     --provider-id apple --oauth-client-id com.shakespeareplaylist.app \
+     --oauth-client-secret-file AuthKey_XXXXXXXXXX.p8 \
+     --apple-team-id WNJ76895SD --apple-key-id XXXXXXXXXX
+   ```
+
+4. **Netlify:** set `NEXT_PUBLIC_APPLE_SIGN_IN=1` and redeploy. The button
+   appears in the app only, and only when the build has the plugin.
+
+The first real sign-in proves the setup. If Neon rejects the token, the
+fallback is the web flow with a Services ID.

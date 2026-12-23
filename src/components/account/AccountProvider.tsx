@@ -21,6 +21,8 @@ type AccountContextValue = {
   user: AccountUser | null
   openAccount: () => void
   signOut: () => Promise<void>
+  /** Delete the account and its stamps everywhere. Throws with a message on failure. */
+  deleteAccount: () => Promise<void>
 }
 
 const AccountContext = createContext<AccountContextValue>({
@@ -28,6 +30,7 @@ const AccountContext = createContext<AccountContextValue>({
   user: null,
   openAccount: () => {},
   signOut: async () => {},
+  deleteAccount: async () => {},
 })
 
 export function useAccount(): AccountContextValue {
@@ -48,7 +51,13 @@ export function AccountProvider({
     <EnabledAccountProvider>{children}</EnabledAccountProvider>
   ) : (
     <AccountContext.Provider
-      value={{ status: 'off', user: null, openAccount: () => {}, signOut: async () => {} }}
+      value={{
+        status: 'off',
+        user: null,
+        openAccount: () => {},
+        signOut: async () => {},
+        deleteAccount: async () => {},
+      }}
     >
       {children}
     </AccountContext.Provider>
@@ -122,9 +131,25 @@ function EnabledAccountProvider({ children }: { children: React.ReactNode }) {
     setSheetOpen(false)
   }, [store])
 
+  const deleteAccount = useCallback(async () => {
+    const res = await fetch('/api/account/delete', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ confirm: 'DELETE' }),
+    })
+    if (!res.ok) {
+      const body = (await res.json().catch(() => ({}))) as { error?: string }
+      throw new Error(body.error ?? 'Could not delete the account.')
+    }
+    // The session died with the user; clear the cookie and this browser's copy.
+    await authClient.signOut().catch(() => {})
+    store.unlink()
+    setSheetOpen(false)
+  }, [store])
+
   const value = useMemo<AccountContextValue>(
-    () => ({ status, user, openAccount: () => setSheetOpen(true), signOut }),
-    [status, user, signOut]
+    () => ({ status, user, openAccount: () => setSheetOpen(true), signOut, deleteAccount }),
+    [status, user, signOut, deleteAccount]
   )
 
   return (
