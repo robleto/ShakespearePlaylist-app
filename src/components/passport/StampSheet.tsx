@@ -11,12 +11,11 @@ import type { ChatRouteResponse } from '@/lib/chat-schema'
 import { VisitDate, humanDate } from './VisitDate'
 import { useRouter } from 'next/navigation'
 import { itemHref } from '@/lib/navigation'
+import { tapFeedback } from '@/lib/native'
 
 /** itemId is left out when recording from anywhere: the words name the item. */
 export type StampSheetMode =
-  | { kind: 'new'; itemId?: string }
-  | { kind: 'edit'; stamp: Stamp }
-  | null
+  { kind: 'new'; itemId?: string } | { kind: 'edit'; stamp: Stamp } | null
 type Mode = StampSheetMode
 
 /*
@@ -125,6 +124,8 @@ export function StampSheet({ mode, onClose }: { mode: Mode; onClose: () => void 
     }
     if (editing) updateStamp(editing.id, draft)
     else addStamp(draft)
+    // In the app, the stamp lands with a thump.
+    void tapFeedback(editing ? 'light' : 'success')
     onClose()
     if (anyItem) router.push(itemHref(collection, item.id))
   }

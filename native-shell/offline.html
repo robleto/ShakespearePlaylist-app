@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shakespeare</title>
+<style>
+  /* Shown when the live site can't load at launch. Keep APP_URL in step
+     with server.url in capacitor.config.ts. */
+  :root { --wood: #0e0d0c; --paper: #ece4d0; --ink: #1b2742; --soft: rgba(27,39,66,.62); --gold: #cdb07a; --navy: #1d2843; }
+  html, body { margin: 0; height: 100%; background: var(--wood); }
+  body { display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+         font: 16px/1.5 Georgia, 'Times New Roman', serif; color: var(--ink); }
+  main { background: var(--paper); border-radius: 14px; padding: 36px 28px 30px; max-width: 320px; text-align: center;
+         box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+  svg { width: 72px; height: 72px; }
+  .kicker { font: 600 10px/1 ui-monospace, Menlo, monospace; letter-spacing: .22em; color: var(--soft); margin: 18px 0 8px; }
+  h1 { font-weight: 400; font-size: 26px; letter-spacing: .04em; margin: 0 0 8px; font-variant: small-caps; }
+  p { color: var(--soft); font-style: italic; margin: 0 0 24px; }
+  button { font: 600 11px/1 ui-monospace, Menlo, monospace; letter-spacing: .2em; color: var(--paper); background: var(--ink);
+           border: 0; border-radius: 999px; padding: 14px 24px; }
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 64 64" aria-hidden="true">
+    <rect width="64" height="64" rx="13" fill="#1d2843"/>
+    <circle cx="32" cy="32" r="25" fill="none" stroke="#cdb07a" stroke-width="3"/>
+    <path d="M20.5 42V30a11.5 11.5 0 0 1 23 0v12" fill="none" stroke="#cdb07a" stroke-width="3.2"/>
+    <path d="M22 28.5c3 0 5.5 4 6 9.5h-6zM42 28.5c-3 0-5.5 4-6 9.5h6z" fill="#cdb07a"/>
+    <path d="M15.5 42h33" stroke="#cdb07a" stroke-width="3.2" stroke-linecap="round"/>
+    <g fill="#cdb07a"><circle cx="25" cy="48" r="2"/><circle cx="32" cy="48" r="2"/><circle cx="39" cy="48" r="2"/></g>
+  </svg>
+  <div class="kicker">NO SIGNAL</div>
+  <h1>The house is dark</h1>
+  <p>Your passport needs a connection to open. Your stamps are safe.</p>
+  <button type="button" onclick="location.href=APP_URL">TRY AGAIN</button>
+</main>
+<script>var APP_URL = 'https://shakespeareplaylist.com/';</script>
+</body>
+</html>

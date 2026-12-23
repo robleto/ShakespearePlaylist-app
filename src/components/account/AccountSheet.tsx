@@ -8,6 +8,7 @@ import { usePlaybook } from '@/hooks/usePlaybook'
 import { useCollection } from '@/collections/context'
 import { useAccount } from './AccountProvider'
 import { downloadStamps } from '@/lib/export-stamps'
+import { isNativeApp } from '@/lib/native'
 
 type Mode = 'sign-in' | 'sign-up'
 
@@ -131,22 +132,28 @@ function SignInView({ onClose }: { onClose: () => void }) {
           : 'Keep your stamps safe and see them on every device.'}
       </Header>
 
-      <button
-        type="button"
-        onClick={handleGoogle}
-        disabled={busy}
-        className="mono-cap"
-        style={googleButton(busy)}
-      >
-        <GoogleMark />
-        CONTINUE WITH GOOGLE
-      </button>
+      {/* Google refuses sign-in inside an app's embedded web view, so the
+          iPhone app offers email (and, once added, Sign in with Apple). */}
+      {!isNativeApp() && (
+        <>
+          <button
+            type="button"
+            onClick={handleGoogle}
+            disabled={busy}
+            className="mono-cap"
+            style={googleButton(busy)}
+          >
+            <GoogleMark />
+            CONTINUE WITH GOOGLE
+          </button>
 
-      <div className="mono-tiny" style={orRule}>
-        <span style={orLine} />
-        OR WITH EMAIL
-        <span style={orLine} />
-      </div>
+          <div className="mono-tiny" style={orRule}>
+            <span style={orLine} />
+            OR WITH EMAIL
+            <span style={orLine} />
+          </div>
+        </>
+      )}
 
       {mode === 'sign-up' && (
         <Field label="Holder name">
