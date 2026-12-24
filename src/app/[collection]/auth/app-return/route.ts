@@ -13,10 +13,10 @@ export function GET(req: Request) {
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Signed in</title>
+<title>Returning to the app</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0e0d0c;font:16px Georgia,serif;color:#ece4d0;text-align:center}
 a{display:inline-block;margin-top:16px;padding:14px 24px;border-radius:999px;background:#ece4d0;color:#1b2742;font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.2em;text-decoration:none}</style>
-</head><body><main><p>Signed in. Returning to your passport…</p>
+</head><body><main><p>Done. Returning to your passport…</p>
 <a href="${safe}">RETURN TO THE APP</a></main>
 <script>location.replace(${JSON.stringify(target).replace(/</g, '\\u003c')})</script>
 </body></html>`

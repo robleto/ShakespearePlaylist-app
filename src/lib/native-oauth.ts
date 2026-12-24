@@ -24,13 +24,21 @@ const RETURN_TO_KEY = 'native-oauth-return-to'
 
 export type SocialProvider = 'apple' | 'google'
 
-export async function startNativeOAuth(provider: SocialProvider): Promise<void> {
+/**
+ * `link` adds the provider to the signed-in account (src/lib/account-links.ts)
+ * instead of signing in; it comes back through the same sheet and scheme.
+ */
+export async function startNativeOAuth(
+  provider: SocialProvider,
+  mode: 'sign-in' | 'link' = 'sign-in'
+): Promise<void> {
   sessionStorage.setItem(RETURN_TO_KEY, window.location.pathname)
-  const res = await fetch('/api/auth/sign-in/social', {
+  const back = `${window.location.origin}${APP_RETURN_PATH}`
+  const res = await fetch(mode === 'link' ? '/api/auth/link-social' : '/api/auth/sign-in/social', {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ provider, callbackURL: `${window.location.origin}${APP_RETURN_PATH}` }),
+    body: JSON.stringify({ provider, callbackURL: back, errorCallbackURL: back }),
   })
   const body = (await res.json().catch(() => ({}))) as { url?: string; message?: string }
   if (!res.ok || !body.url) throw new Error(body.message || 'Could not start sign-in.')

@@ -6,6 +6,7 @@ import { playbookStore } from '@/hooks/usePlaybook'
 import { useCollection } from '@/collections/context'
 import { AccountSheet } from './AccountSheet'
 import { NativeOAuthBridge } from './NativeOAuthBridge'
+import { linkReturning } from '@/lib/account-links'
 
 /*
  * Who holds this passport. Signed out, stamps live only in this browser.
@@ -15,7 +16,7 @@ import { NativeOAuthBridge } from './NativeOAuthBridge'
 
 export type AccountStatus = 'off' | 'loading' | 'signed-out' | 'signed-in'
 
-export type AccountUser = { id: string; name: string; email: string }
+export type AccountUser = { id: string; name: string; email: string; emailVerified: boolean }
 
 type AccountContextValue = {
   status: AccountStatus
@@ -70,14 +71,20 @@ function EnabledAccountProvider({ children }: { children: React.ReactNode }) {
   const session = authClient.useSession()
   const [sheetOpen, setSheetOpen] = useState(false)
 
+  // Back from linking Apple or Google: reopen the account to show how it went.
+  useEffect(() => {
+    if (linkReturning()) setSheetOpen(true)
+  }, [])
+
   // Keyed on the values, not the session object: a refetch hands back a
   // new object, and the effects below should not re-run for it.
   const id = session.data?.user?.id
   const name = session.data?.user?.name ?? ''
   const email = session.data?.user?.email ?? ''
+  const emailVerified = session.data?.user?.emailVerified === true
   const user = useMemo<AccountUser | null>(
-    () => (id ? { id, name, email } : null),
-    [id, name, email]
+    () => (id ? { id, name, email, emailVerified } : null),
+    [id, name, email, emailVerified]
   )
   const status: AccountStatus = session.isPending ? 'loading' : user ? 'signed-in' : 'signed-out'
   const { refetch } = session

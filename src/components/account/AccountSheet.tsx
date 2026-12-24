@@ -11,6 +11,16 @@ import { downloadStamps } from '@/lib/export-stamps'
 import { isNativeApp } from '@/lib/native'
 import { startNativeOAuth } from '@/lib/native-oauth'
 import { AppleSignInButton } from './AppleSignInButton'
+import {
+  confirmEmailCode,
+  linkedProviders,
+  providerLabel,
+  sendEmailCode,
+  startLink,
+  takeLinkResult,
+  type LinkResult,
+} from '@/lib/account-links'
+import type { SocialProvider } from '@/lib/native-oauth'
 
 type Mode = 'sign-in' | 'sign-up'
 
@@ -292,6 +302,8 @@ function AccountView({ onClose }: { onClose: () => void }) {
         </dd>
       </dl>
 
+      <SignInMethods />
+
       <button
         type="button"
         onClick={() => downloadStamps(collection, stamps)}
@@ -319,6 +331,224 @@ function AccountView({ onClose }: { onClose: () => void }) {
 
       <DeleteAccount />
     </div>
+  )
+}
+
+/*
+ * The ways into this account. Linking Apple or Google means either opens
+ * the same passport; see src/lib/account-links.ts. An unverified email is
+ * confirmed with a code first, because Neon only links verified accounts.
+ */
+function SignInMethods() {
+  const { user } = useAccount()
+  const [linked, setLinked] = useState<string[] | null>(null)
+  const [result, setResult] = useState<LinkResult | null>(null)
+  const [verifying, setVerifying] = useState<SocialProvider | null>(null)
+  const [codeSent, setCodeSent] = useState(false)
+  const [code, setCode] = useState('')
+  const [busy, setBusy] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [verified, setVerified] = useState(false)
+
+  useEffect(() => {
+    setResult(takeLinkResult())
+    void linkedProviders().then(setLinked)
+  }, [])
+
+  if (!user) return null
+  const emailOk = user.emailVerified || verified
+
+  async function link(provider: SocialProvider) {
+    setError(null)
+    setResult(null)
+    if (!emailOk) {
+      setVerifying(provider)
+      return
+    }
+    setBusy(provider)
+    try {
+      await startLink(provider)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not start linking.')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function sendCode() {
+    if (!user) return
+    setBusy('send')
+    setError(null)
+    try {
+      await sendEmailCode(user.email)
+      setCodeSent(true)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not send the code.')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function confirm() {
+    if (!user || !verifying) return
+    setBusy('confirm')
+    setError(null)
+    try {
+      await confirmEmailCode(user.email, code)
+      setVerified(true)
+      const provider = verifying
+      setVerifying(null)
+      await startLink(provider)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not confirm the code.')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const rows: { id: string; provider?: SocialProvider }[] = [
+    { id: 'credential' },
+    { id: 'apple', provider: 'apple' },
+    { id: 'google', provider: 'google' },
+  ]
+  const has = (id: string) => linked?.includes(id) ?? false
+  // Only list email if the account has a password; Apple/Google-only accounts skip it.
+  const shown = rows.filter((r) => r.provider || has(r.id))
+
+  return (
+    <section aria-label="Sign-in methods" style={{ margin: '0 0 18px' }}>
+      <div className="mono-tiny" style={{ marginBottom: 6 }}>
+        SIGN-IN METHODS
+      </div>
+      {result && (
+        <p
+          role="status"
+          className="play-sub"
+          style={{
+            fontSize: 13,
+            margin: '0 0 8px',
+            color: result.error ? 'var(--vermilion)' : 'var(--ink)',
+          }}
+        >
+          {result.error ??
+            (has(result.provider)
+              ? `${providerLabel(result.provider)} is linked. You can sign in with it on any device.`
+              : `${providerLabel(result.provider)} was not linked. Try again.`)}
+        </p>
+      )}
+      <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+        {shown.map((r) => (
+          <li
+            key={r.id}
+            className="f-mono"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 10,
+              fontSize: 11,
+              padding: '7px 0',
+              borderTop: '1px solid var(--ink-faint)',
+            }}
+          >
+            <span>{r.provider ? providerLabel(r.id) : `Email · ${user.email}`}</span>
+            {linked === null ? (
+              <span className="mono-tiny">…</span>
+            ) : has(r.id) ? (
+              <span className="mono-tiny" style={{ color: 'var(--ink)' }}>
+                LINKED ✓
+              </span>
+            ) : r.provider ? (
+              <button
+                type="button"
+                onClick={() => link(r.provider!)}
+                disabled={busy !== null}
+                className="mono-cap"
+                style={{
+                  fontSize: 9,
+                  padding: '5px 10px',
+                  border: '1px solid var(--ink)',
+                  background: 'transparent',
+                  color: 'var(--ink)',
+                  cursor: 'pointer',
+                }}
+              >
+                {busy === r.provider ? 'OPENING…' : 'LINK'}
+              </button>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+
+      {verifying && (
+        <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--ink-faint)' }}>
+          <p className="play-sub" style={{ fontSize: 13, margin: '0 0 10px', color: 'var(--ink)' }}>
+            First, confirm this is your email. We&rsquo;ll send a six-digit code to{' '}
+            <strong>{user.email}</strong>; then {providerLabel(verifying)} opens to finish linking.
+          </p>
+          {!codeSent ? (
+            <button
+              type="button"
+              onClick={sendCode}
+              disabled={busy !== null}
+              className="mono-cap"
+              style={primaryButton(busy === 'send')}
+            >
+              {busy === 'send' ? 'SENDING…' : 'SEND CODE'}
+            </button>
+          ) : (
+            <>
+              <Field label="Code from the email">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                  style={{ ...inputStyle, letterSpacing: '0.3em' }}
+                />
+              </Field>
+              <button
+                type="button"
+                onClick={confirm}
+                disabled={busy !== null || code.length !== 6}
+                className="mono-cap"
+                style={{
+                  ...primaryButton(busy === 'confirm'),
+                  opacity: code.length === 6 ? 1 : 0.45,
+                }}
+              >
+                {busy === 'confirm'
+                  ? 'CONFIRMING…'
+                  : `CONFIRM AND LINK ${providerLabel(verifying).toUpperCase()}`}
+              </button>
+              <button
+                type="button"
+                onClick={sendCode}
+                disabled={busy !== null}
+                className="play-sub"
+                style={{ ...linkButton, fontSize: 12 }}
+              >
+                Send a new code
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setVerifying(null)
+              setError(null)
+            }}
+            className="play-sub"
+            style={{ ...linkButton, fontSize: 12 }}
+          >
+            Not now
+          </button>
+        </div>
+      )}
+      {error && <ErrorNote>{error}</ErrorNote>}
+    </section>
   )
 }
 
