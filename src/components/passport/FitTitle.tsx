@@ -66,6 +66,8 @@ export function FitTitle({
       // The extra line comes at the soft floor, never larger, so a long
       // title is never set bigger than the shorter ones beside it.
       if (!settle(maxLines, SOFT_FLOOR, 1)) settle(maxLines + 1, MIN_FIT, SOFT_FLOOR)
+      // Expose the settled line count so a layout can align to it.
+      el.dataset.lines = String(lines())
     }
 
     fit()
