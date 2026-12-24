@@ -60,20 +60,23 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
         ) : (
           <SignInView onClose={onClose} />
         )}
-        <a
-          href="/privacy"
+        <div
           className="mono-tiny"
           style={{
-            display: 'block',
-            textAlign: 'center',
+            display: 'flex',
+            justifyContent: 'center',
+            gap: 14,
             marginTop: 16,
             fontSize: 8,
-            color: 'var(--ink-soft)',
-            textUnderlineOffset: 2,
           }}
         >
-          PRIVACY POLICY
-        </a>
+          <a href="/support" style={{ color: 'var(--ink-soft)', textUnderlineOffset: 2 }}>
+            HELP
+          </a>
+          <a href="/privacy" style={{ color: 'var(--ink-soft)', textUnderlineOffset: 2 }}>
+            PRIVACY POLICY
+          </a>
+        </div>
       </div>
     </div>,
     document.body
