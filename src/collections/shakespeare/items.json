@@ -189,7 +189,7 @@
     "title": "Titus Andronicus",
     "subtitle": "A Tragedy",
     "category": "tragedy",
-    "plate": null,
+    "plate": "/plates/titus-andronicus.svg",
     "quotes": [
       "Vengeance is in my heart, death in my hand, blood and revenge are hammering in my head.",
       "These words are razors to my wounded heart."
@@ -211,7 +211,7 @@
     "title": "Timon of Athens",
     "subtitle": "A Tragedy",
     "category": "tragedy",
-    "plate": null,
+    "plate": "/plates/timon-of-athens.svg",
     "quotes": ["I am Misanthropos, and hate mankind.", "We have seen better days."],
     "attrs": {
       "yearWritten": 1606,
@@ -230,7 +230,7 @@
     "title": "Troilus and Cressida",
     "subtitle": "A Problem Tragedy",
     "category": "tragedy",
-    "plate": null,
+    "plate": "/plates/troilus-and-cressida.svg",
     "quotes": [
       "Take but degree away, untune that string, and hark, what discord follows.",
       "O, beauty, where is thy faith?"
@@ -363,7 +363,7 @@
     "title": "Twelfth Night",
     "subtitle": "Or, What You Will",
     "category": "comedy",
-    "plate": null,
+    "plate": "/plates/twelfth-night.svg",
     "altTitles": ["What You Will"],
     "quotes": [
       "If music be the food of love, play on.",
@@ -471,7 +471,7 @@
     "title": "The Two Gentlemen of Verona",
     "subtitle": "A Comedy",
     "category": "comedy",
-    "plate": null,
+    "plate": "/plates/two-gentlemen-of-verona.svg",
     "altTitles": ["TGV"],
     "quotes": [
       "How use doth breed a habit in a man!",
@@ -516,7 +516,7 @@
     "title": "Richard II",
     "subtitle": "A History",
     "category": "history",
-    "plate": null,
+    "plate": "/plates/richard-ii.svg",
     "quotes": [
       "This royal throne of kings, this sceptred isle.",
       "For God’s sake, let us sit upon the ground and tell sad stories of the death of kings."
@@ -714,7 +714,7 @@
     "title": "The Tempest",
     "subtitle": "A Romance",
     "category": "romance",
-    "plate": null,
+    "plate": "/plates/the-tempest.svg",
     "altTitles": ["Tempest"],
     "quotes": [
       "We are such stuff as dreams are made on, and our little life is rounded with a sleep.",
@@ -737,7 +737,7 @@
     "title": "The Winter's Tale",
     "subtitle": "A Romance",
     "category": "romance",
-    "plate": null,
+    "plate": "/plates/winters-tale.svg",
     "quotes": ["Exit, pursued by a bear.", "A sad tale’s best for winter."],
     "attrs": {
       "yearWritten": 1611,
@@ -843,7 +843,7 @@
     "title": "The Two Noble Kinsmen",
     "subtitle": "A Romance · Collab",
     "category": "apocrypha",
-    "plate": null,
+    "plate": "/plates/two-noble-kinsmen.svg",
     "altTitles": ["2NK", "TNK"],
     "quotes": [
       "O, never shall we two enjoy our lives, before we know ourselves.",
