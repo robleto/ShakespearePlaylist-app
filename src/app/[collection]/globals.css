@@ -1092,23 +1092,58 @@ body {
   color: #ece6da;
   border-bottom-color: var(--vermilion);
 }
+/* The phone account badge; hidden where the word fits. */
+.top-nav-badge {
+  display: none;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  margin: 0 -2px 0 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(236, 230, 218, 0.35);
+  background: none;
+  color: rgba(236, 230, 218, 0.8);
+  font-family: var(--font-title), var(--font-display), Georgia, serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.top-nav-badge.is-signed-in {
+  border-color: var(--vermilion);
+  background: var(--vermilion);
+  color: #f6f0e4;
+}
+.top-nav-badge:disabled {
+  opacity: 0.4;
+}
 /* Phones: the Cinzel mark is wide, so it takes whatever the links
  * leave: its size follows the viewport (≈14.3px of mark per px of type,
  * ~168px for padding, gap and links) and the bar never overflows (an
  * overflowing page pans under a swipe). */
 @media (max-width: 600px) {
-  /* no room beside the mark; the cover's holder line opens the account */
+  /* no room for the word: the round badge opens the account instead */
   .top-nav-account {
     display: none;
+  }
+  .top-nav-badge {
+    display: inline-flex;
   }
   .top-nav {
     gap: 12px;
     padding: env(safe-area-inset-top, 0px) 12px 0;
   }
+  /* the short mark: the first word alone */
   .top-nav-mark {
-    font-size: 14px;
-    font-size: clamp(12px, calc((100vw - 168px) / 14.3), 17px);
-    letter-spacing: 0.02em;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    margin-right: auto;
+  }
+  .top-nav-mark em {
+    display: none;
   }
   .top-nav-links {
     gap: 12px;
@@ -1129,7 +1164,8 @@ body {
     letter-spacing: 0.06em;
   }
   .top-nav-mark {
-    font-size: clamp(11px, calc((100vw - 154px) / 14.3), 14px);
+    font-size: 13px;
+    letter-spacing: 0.04em;
   }
 }
 

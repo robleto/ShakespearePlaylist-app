@@ -154,6 +154,8 @@ function SignInView({ onClose }: { onClose: () => void }) {
         {count > 0
           ? `The ${count} ${count === 1 ? visit : visits} stamped in this browser will be saved to your passport.`
           : 'Keep your stamps safe and see them on every device.'}
+        {mode === 'sign-in' &&
+          ' Already have a passport on the website? Sign in the same way you do there and your stamps come with you.'}
       </Header>
 
       {/* Sign in with Apple sits first: App Store guideline 4.8 wants it
