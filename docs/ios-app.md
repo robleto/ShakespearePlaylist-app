@@ -59,6 +59,14 @@ library from building.
   App Store Connect.
 - **Xcode Cloud:** `ios/App/ci_scripts/ci_post_clone.sh` installs Node and pnpm
   packages and runs `cap sync`, as in Reawarding.
+- **Not from the command line yet:** the App Store Connect API key has no access
+  to cloud-managed distribution certificates, so `xcodebuild -exportArchive`
+  fails. Archive from the CLI if you like, then distribute from Xcode's
+  Organizer (signed in with the Apple ID).
+- **App record:** "Shakespeare Passport", Apple ID 6851229322, SKU
+  `shakespeareplaylist`. The TestFlight group "Internal" gets every build.
+- **iPhone only** (`TARGETED_DEVICE_FAMILY = 1`), so no iPad screenshots or iPad
+  review. Bump `CURRENT_PROJECT_VERSION` for every upload.
 
 ## Before App Review
 
@@ -71,9 +79,11 @@ for apps with accounts. Still to do:
       type DELETE. `POST /api/account/delete` removes the passports (stamps
       cascade) and the `neon_auth` user (sessions and linked sign-ins cascade)
       in one transaction.
-- [ ] **Privacy policy URL**
-- [ ] **Demo account for review**, with sample stamps
-- [ ] **Screenshots and listing**
+- [x] **Privacy policy URL:** `/privacy`; support URL `/support`.
+- [x] **Demo account for review:** appreview@shakespeareplaylist.com, five
+      stamps. The password is in App Store Connect's App Review notes only.
+- [x] **Screenshots and listing:** five 6.9" screenshots, description,
+      keywords, Entertainment / Lifestyle, 4+, privacy label published.
 - [ ] **More native value:** share a stamp or play through `shareText()`, and
       possibly widgets or reminders.
 
@@ -120,3 +130,13 @@ web flow needs a **Services ID** as the provider's client ID.
    ```
 
 All done 2026-12-23. The button shows on the website and in the app.
+
+## Google sign-in setup
+
+Google Cloud project `shakespeare-passport` (robleto.com org): External, in
+production, basic scopes only (no verification review needed). One web OAuth
+client whose redirect URI is the Neon Auth callback,
+`<NEON_AUTH_BASE_URL>/callback/google`. Neon holds the client ID and secret
+(`neon neon-auth oauth-provider list`). The consent screen says "continue to
+neon.tech" until the brand is verified, which needs shakespeareplaylist.com
+verified in Google Search Console.
