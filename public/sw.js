@@ -7,7 +7,7 @@
  *  - the API, auth and anything cross-origin: untouched.
  * Stamps themselves live in localStorage and sync on their own.
  */
-const VERSION = 'v1'
+const VERSION = 'v2'
 const PAGES = `pages-${VERSION}`
 const ASSETS = `assets-${VERSION}`
 
