@@ -951,7 +951,7 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   column-gap: 8px;
-  margin-top: 14px;
+  margin-top: 26px;
 }
 .pp-head-title {
   grid-column: 2;
@@ -964,11 +964,12 @@
   font-size: 16px;
   margin-top: 2px;
 }
-/* the plate alone, no frame, centred on the title lines; a one-line
-   title is short, so there it spans the subtitle too */
+/* the plate alone, no frame, centred on the title lines; it overhangs
+   its row rather than holding a short title away from its subtitle */
 .item-icon {
   grid-column: 1;
   grid-row: 1;
+  margin-block: -20px;
   width: 72px;
   height: 72px;
   margin-left: -4px;
@@ -982,9 +983,6 @@
   object-fit: contain;
   filter: grayscale(1) contrast(1.1);
   mix-blend-mode: multiply;
-}
-.pp-head:has(.pp-head-title[data-lines='1']) .item-icon {
-  grid-row: 1 / 3;
 }
 [data-edition='dark'] .item-icon img {
   filter: grayscale(1) invert(1) contrast(1.05);

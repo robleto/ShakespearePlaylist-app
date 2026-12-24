@@ -19,6 +19,7 @@ export function FitTitle({
   as: Tag = 'h1',
   size,
   maxLines = 2,
+  oneLineFloor,
   className = 'play-title',
   style,
   children,
@@ -27,6 +28,9 @@ export function FitTitle({
   /** Font size before fitting, as a CSS length expression (no var(--fit)). */
   size: string
   maxLines?: number
+  /** If set, first try to hold the title to one line, shrinking no
+   *  smaller than this scale, before falling back to `maxLines`. */
+  oneLineFloor?: number
   className?: string
   style?: React.CSSProperties
   children: string
@@ -65,9 +69,8 @@ export function FitTitle({
       // title takes one more line rather than shrinking to a whisper.
       // The extra line comes at the soft floor, never larger, so a long
       // title is never set bigger than the shorter ones beside it.
-      if (!settle(maxLines, SOFT_FLOOR, 1)) settle(maxLines + 1, MIN_FIT, SOFT_FLOOR)
-      // Expose the settled line count so a layout can align to it.
-      el.dataset.lines = String(lines())
+      const oneLine = oneLineFloor != null && settle(1, oneLineFloor, 1)
+      if (!oneLine && !settle(maxLines, SOFT_FLOOR, 1)) settle(maxLines + 1, MIN_FIT, SOFT_FLOOR)
     }
 
     fit()
@@ -84,7 +87,7 @@ export function FitTitle({
       alive = false
       ro?.disconnect()
     }
-  }, [children, size, maxLines])
+  }, [children, size, maxLines, oneLineFloor])
 
   return (
     <Tag

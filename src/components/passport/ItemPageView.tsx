@@ -58,7 +58,8 @@ export function ItemPageView({ item }: { item: Item }) {
         <div className="pp-head">
           <ItemIcon item={item} />
           <FitTitle
-            size="46px * var(--pp-title-k, 1)"
+            size="35px * var(--pp-title-k, 1)"
+            oneLineFloor={0.8}
             className="play-title pp-head-title"
             style={{ margin: 0 }}
           >
