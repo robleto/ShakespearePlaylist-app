@@ -53,18 +53,18 @@ export function ItemPageView({ item }: { item: Item }) {
         <PageRunner page={item.pageNumber} />
         <div className="chrome-line thin" style={{ marginTop: 6 }} />
 
-        {/* Title and the play's mark side by side; the middle of the
-            leaf is left to the stamps. */}
+        {/* The play's mark, then its title and subtitle beside it; the
+            middle of the leaf is left to the stamps. */}
         <div className="pp-head">
+          <ItemIcon item={item} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <FitTitle size="46px * var(--pp-title-k, 1)" style={{ margin: '14px 0 0' }}>
+            <FitTitle size="46px * var(--pp-title-k, 1)" style={{ margin: 0 }}>
               {item.title}
             </FitTitle>
             <div className="play-sub" style={{ fontSize: 16, marginTop: 2 }}>
               {item.subtitle}
             </div>
           </div>
-          <ItemIcon item={item} />
         </div>
 
         {/* The stamp area is the one block that yields on a short
