@@ -778,7 +778,7 @@
     "title": "Pericles, Prince of Tyre",
     "subtitle": "A Romance",
     "category": "romance",
-    "plate": "/plates/pericles.png",
+    "plate": "/plates/pericles.svg",
     "altTitles": ["Pericles"],
     "quotes": [
       "O you gods, why do you make us love your goodly gifts and snatch them straight away?",
@@ -801,7 +801,7 @@
     "title": "All's Well That Ends Well",
     "subtitle": "A Problem Romance",
     "category": "romance",
-    "plate": "/plates/alls-well-that-ends-well.png",
+    "plate": "/plates/alls-well-that-ends-well.svg",
     "quotes": [
       "All’s well that ends well; still the fine’s the crown.",
       "Love all, trust a few, do wrong to none."
