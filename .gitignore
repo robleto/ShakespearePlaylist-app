@@ -67,3 +67,6 @@ prisma/migrations/**/migration.sql
 
 # Design handoff (working copy of Shake.zip extraction)
 .design-handoff/
+
+# PNG copies of the plates stay local; the app uses the SVGs
+public/plates/*.png
