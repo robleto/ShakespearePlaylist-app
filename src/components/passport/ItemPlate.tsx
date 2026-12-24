@@ -73,3 +73,36 @@ export function ItemPlate({ item, withTicks = true }: { item: Item; withTicks?: 
     </div>
   )
 }
+
+/*
+ * The play's mark at title size: its plate in an engraved roundel, or
+ * the title's initial where there is no plate, so every page has one.
+ * Sits beside the title on the phone leaf.
+ */
+export function ItemIcon({ item }: { item: Item }) {
+  return (
+    <span className="item-icon" aria-hidden="true">
+      {item.plate ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={item.plate} alt="" />
+      ) : (
+        <span className="item-icon-initial">{initialOf(item.title)}</span>
+      )}
+    </span>
+  )
+}
+
+/* The same mark, large and faint, behind the stamps: the page still
+ * reads as this play's page while the area belongs to the stamps. */
+export function ItemWatermark({ item }: { item: Item }) {
+  return (
+    <div className="item-watermark" aria-hidden="true">
+      {item.plate ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={item.plate} alt="" />
+      ) : (
+        <span className="item-watermark-initial">{initialOf(item.title)}</span>
+      )}
+    </div>
+  )
+}

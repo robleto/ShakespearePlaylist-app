@@ -8,7 +8,7 @@ import { usePlaybook } from '@/hooks/usePlaybook'
 import { deriveMode, statusLine } from '@/lib/stamps'
 import { useStampLanding } from '@/hooks/useStampLanding'
 import { PageRunner } from './PageRunner'
-import { ItemPlate } from './ItemPlate'
+import { ItemIcon, ItemWatermark } from './ItemPlate'
 import { SpecBlock } from './SpecBlock'
 import { AnnotQuotes } from './AnnotQuotes'
 import { FitTitle } from './FitTitle'
@@ -16,6 +16,8 @@ import { FindShowingLink } from './FindShowingLink'
 import { StampOverlay } from './StampOverlay'
 import { StampSheet } from './StampSheet'
 import { StampCluster } from '@/components/book/StampCluster'
+import { ShowingAlert } from './ShowingAlert'
+import { useShowingsFor } from '@/hooks/useShowings'
 
 type SheetMode = { kind: 'new'; itemId: string } | { kind: 'edit'; stamp: Stamp } | null
 
@@ -27,6 +29,8 @@ export function ItemPageView({ item }: { item: Item }) {
   const [sheetMode, setSheetMode] = useState<SheetMode>(null)
 
   const landingId = useStampLanding(stamps)
+  const showings = useShowingsFor(collection.showings?.file, item.id)
+  const alert = mode === 'unstamped' && showings.length > 0
 
   function openEdit(stampId: string) {
     const target = stamps.find((s) => s.id === stampId)
@@ -49,11 +53,18 @@ export function ItemPageView({ item }: { item: Item }) {
         <PageRunner page={item.pageNumber} />
         <div className="chrome-line thin" style={{ marginTop: 6 }} />
 
-        <FitTitle size="46px * var(--pp-title-k, 1)" style={{ margin: '14px 0 0' }}>
-          {item.title}
-        </FitTitle>
-        <div className="play-sub" style={{ fontSize: 16, marginTop: 2 }}>
-          {item.subtitle}
+        {/* Title and the play's mark side by side; the middle of the
+            leaf is left to the stamps. */}
+        <div className="pp-head">
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <FitTitle size="46px * var(--pp-title-k, 1)" style={{ margin: '14px 0 0' }}>
+              {item.title}
+            </FitTitle>
+            <div className="play-sub" style={{ fontSize: 16, marginTop: 2 }}>
+              {item.subtitle}
+            </div>
+          </div>
+          <ItemIcon item={item} />
         </div>
 
         {/* The stamp area is the one block that yields on a short
@@ -71,17 +82,12 @@ export function ItemPageView({ item }: { item: Item }) {
             overflow: 'visible',
           }}
         >
-          {/* The plate lives inside the stamps once the item is attested,
-              so it shows exactly once: on the bare page while awaiting,
-              in ink on every stamp after. */}
+          <ItemWatermark item={item} />
           {mode === 'unstamped' ? (
-            <>
-              <ItemPlate item={item} />
-              <StampOverlay
-                onRecord={() => setSheetMode({ kind: 'new', itemId: item.id })}
-                label={`Record ${collection.vocab.visit}`}
-              />
-            </>
+            <StampOverlay
+              onRecord={() => setSheetMode({ kind: 'new', itemId: item.id })}
+              label={`Record ${collection.vocab.visit}`}
+            />
           ) : (
             <StampCluster
               item={item}
@@ -93,6 +99,8 @@ export function ItemPageView({ item }: { item: Item }) {
           )}
         </div>
 
+        {alert && <ShowingAlert itemId={item.id} showings={showings} />}
+
         <div className="dotted" style={{ margin: '2px 0 10px' }} />
 
         <SpecBlock item={item} />
@@ -103,7 +111,7 @@ export function ItemPageView({ item }: { item: Item }) {
             remains and scrolls internally if it overflows. Keeps the
             page-as-leaf bounded; user scrolls the section, not the leaf. */}
         <div className="pp-lines">
-          {mode === 'unstamped' && collection.showings && (
+          {mode === 'unstamped' && collection.showings && !alert && (
             <div style={{ marginBottom: 10 }}>
               <FindShowingLink itemId={item.id} />
             </div>
