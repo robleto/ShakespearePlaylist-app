@@ -1544,3 +1544,13 @@ body {
   color: inherit;
   text-underline-offset: 3px;
 }
+
+/* The iPhone app's first version ships without Showings: hide the site
+ * nav (Passport alone needs no nav) and every link into Showings. The
+ * data-app attribute is set by an inline script in the root layout. */
+[data-app] .top-nav-links > a,
+[data-app] .showing-alert,
+[data-app] .find-showing-wrap,
+[data-app] .find-showing {
+  display: none;
+}

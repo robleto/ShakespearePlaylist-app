@@ -92,7 +92,23 @@ export default function RootLayout({ children, params }: Params & { children: Re
   if (!c) notFound()
   const fonts = [garamond, cinzel, slab, plexSans, plexMono].map((f) => f.variable).join(' ')
   return (
-    <html lang="en" data-edition="light" data-collection={c.id} className={fonts}>
+    <html
+      lang="en"
+      data-edition="light"
+      data-collection={c.id}
+      className={fonts}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* The iPhone app tags its user agent; mark the page before it
+            paints so app-only rules (e.g. no Showings in v1) never flash. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "if(/ShakespeareApp/.test(navigator.userAgent))document.documentElement.setAttribute('data-app','ios')",
+          }}
+        />
+      </head>
       <body>
         <GoogleAnalytics />
         <RegisterServiceWorker />

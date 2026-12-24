@@ -279,7 +279,7 @@ export function ItemRegisterPage({
           <div className="mono-tiny" style={{ padding: '8px 0 12px' }}>
             No {collection.vocab.visits} on record
             {collection.showings && (
-              <div style={{ marginTop: 10 }}>
+              <div className="find-showing-wrap" style={{ marginTop: 10 }}>
                 <FindShowingLink itemId={item.id} />
               </div>
             )}

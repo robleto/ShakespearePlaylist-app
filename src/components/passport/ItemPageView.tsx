@@ -113,7 +113,7 @@ export function ItemPageView({ item }: { item: Item }) {
             page-as-leaf bounded; user scrolls the section, not the leaf. */}
         <div className="pp-lines">
           {mode === 'unstamped' && collection.showings && !alert && (
-            <div style={{ marginBottom: 10 }}>
+            <div className="find-showing-wrap" style={{ marginBottom: 10 }}>
               <FindShowingLink itemId={item.id} />
             </div>
           )}
